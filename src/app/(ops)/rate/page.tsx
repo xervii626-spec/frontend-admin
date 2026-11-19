@@ -6,8 +6,10 @@ import {
   useSetAdminRateMutation,
 } from "@/store/api/paymentsApi";
 import {
+  useGetBigWinThresholdQuery,
   useGetDailyLoginBonusQuery,
   useGetTelegramRegisterQuery,
+  useSetBigWinThresholdMutation,
   useSetDailyLoginBonusMutation,
   useSetTelegramRegisterMutation,
 } from "@/store/api/settingsApi";
@@ -27,6 +29,10 @@ export default function RatePage() {
   const [setDaily, { isLoading: dailySaving }] =
     useSetDailyLoginBonusMutation();
 
+  const { data: bigWinData } = useGetBigWinThresholdQuery();
+  const [setBigWin, { isLoading: bigWinSaving }] =
+    useSetBigWinThresholdMutation();
+
   const current = data?.mmkPerUsd ?? "";
   const [value, setValue] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
@@ -39,6 +45,10 @@ export default function RatePage() {
   const [dailyUsd, setDailyUsd] = useState("");
   const [dailyError, setDailyError] = useState<string | null>(null);
   const [dailyFlash, setDailyFlash] = useState(false);
+
+  const [bigWinMmk, setBigWinMmk] = useState("");
+  const [bigWinError, setBigWinError] = useState<string | null>(null);
+  const [bigWinFlash, setBigWinFlash] = useState(false);
 
   useEffect(() => {
     if (current) setValue(current);
@@ -55,6 +65,12 @@ export default function RatePage() {
       setDailyUsd(dailyData.dailyLoginBonusUsd);
     }
   }, [dailyData?.dailyLoginBonusUsd]);
+
+  useEffect(() => {
+    if (typeof bigWinData?.bigWinThresholdMmk === "string") {
+      setBigWinMmk(bigWinData.bigWinThresholdMmk);
+    }
+  }, [bigWinData?.bigWinThresholdMmk]);
 
   const previewUsd = useMemo(() => {
     const rate = Number(value || current || 0);
@@ -195,6 +211,60 @@ export default function RatePage() {
           className="mt-4 rounded-md bg-[linear-gradient(180deg,#e0c56a_0%,#d4af37_55%,#b8922a_100%)] px-4 py-2.5 text-sm font-extrabold tracking-[0.1em] text-[#1a1205] disabled:opacity-60"
         >
           {dailySaving ? "SAVING…" : "SAVE DAILY BONUS"}
+        </button>
+      </form>
+
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBigWinError(null);
+          setBigWinFlash(false);
+          if (!/^\d+(\.\d{1,2})?$/.test(bigWinMmk) || Number(bigWinMmk) <= 0) {
+            setBigWinError("Enter a positive MMK threshold.");
+            return;
+          }
+          try {
+            await setBigWin({ bigWinThresholdMmk: bigWinMmk }).unwrap();
+            setBigWinFlash(true);
+          } catch (err) {
+            setBigWinError(extractError(err));
+          }
+        }}
+        className="rounded-xl border border-[#d4af37]/35 bg-[#0c0c0c] p-5"
+      >
+        <p className="text-[0.68rem] font-semibold tracking-[0.16em] text-[#8a8070]">
+          BIG WIN THRESHOLD
+        </p>
+        <p className="mt-2 text-sm text-[#9a9280]">
+          Wins at/above this MMK amount appear on the public ticker and agent feed.
+        </p>
+        <label className="mt-4 block">
+          <span className="mb-1 block text-[0.7rem] font-semibold tracking-[0.12em] text-[#d4af37]">
+            THRESHOLD (MMK)
+          </span>
+          <input
+            value={bigWinMmk}
+            onChange={(e) => setBigWinMmk(e.target.value.replace(/[^\d.]/g, ""))}
+            inputMode="decimal"
+            disabled={bigWinSaving}
+            className="w-full rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2.5 text-sm tabular-nums text-[#f5efe0]"
+          />
+        </label>
+        {bigWinError ? (
+          <p className="mt-3 text-sm text-[#ff8f8f]">{bigWinError}</p>
+        ) : null}
+        {bigWinFlash ? (
+          <p className="mt-3 text-sm text-[#7dffa3]">Big win threshold saved.</p>
+        ) : null}
+        <button
+          type="submit"
+          disabled={
+            bigWinSaving ||
+            bigWinMmk === (bigWinData?.bigWinThresholdMmk ?? "")
+          }
+          className="mt-4 rounded-md bg-[linear-gradient(180deg,#e0c56a_0%,#d4af37_55%,#b8922a_100%)] px-4 py-2.5 text-sm font-extrabold tracking-[0.1em] text-[#1a1205] disabled:opacity-60"
+        >
+          {bigWinSaving ? "SAVING…" : "SAVE BIG WIN"}
         </button>
       </form>
 

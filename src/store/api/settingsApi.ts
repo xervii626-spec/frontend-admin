@@ -32,6 +32,21 @@ export const settingsApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Settings"],
     }),
+    getBigWinThreshold: build.query<{ bigWinThresholdMmk: string }, void>({
+      query: () => "/admin/settings/big-win-threshold",
+      providesTags: ["Settings"],
+    }),
+    setBigWinThreshold: build.mutation<
+      { key: string; bigWinThresholdMmk: string },
+      { bigWinThresholdMmk: string }
+    >({
+      query: (body) => ({
+        url: "/admin/settings/big-win-threshold",
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["Settings"],
+    }),
   }),
 });
 
@@ -40,4 +55,6 @@ export const {
   useSetTelegramRegisterMutation,
   useGetDailyLoginBonusQuery,
   useSetDailyLoginBonusMutation,
+  useGetBigWinThresholdQuery,
+  useSetBigWinThresholdMutation,
 } = settingsApi;
