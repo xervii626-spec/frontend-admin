@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { DataTable, type DataColumn } from "@/components/table/DataTable";
 import type { PaymentRow } from "./payments-data";
 
 type PaymentsTableProps = {
@@ -8,7 +9,11 @@ type PaymentsTableProps = {
   loading?: boolean;
   actionId?: number | null;
   error?: string | null;
-  statusTab?: "pending" | "approved" | "all";
+  page: number;
+  limit: number;
+  total: number;
+  onPageChange: (page: number) => void;
+  onLimitChange: (limit: number) => void;
   onRefresh?: () => void;
   onApprove?: (id: number) => void;
   onReject?: (id: number) => void;
@@ -30,7 +35,11 @@ export function PaymentsTable({
   loading,
   actionId,
   error,
-  statusTab = "pending",
+  page,
+  limit,
+  total,
+  onPageChange,
+  onLimitChange,
   onRefresh,
   onApprove,
   onReject,
@@ -51,213 +60,198 @@ export function PaymentsTable({
     );
   }
 
-  const countLabel =
-    statusTab === "approved"
-      ? "APPROVED"
-      : statusTab === "all"
-        ? "REQUESTS"
-        : "PENDING";
+  const columns = useMemo<DataColumn<PaymentRow>[]>(
+    () => [
+      {
+        key: "select",
+        header: (
+          <input
+            type="checkbox"
+            checked={allSelected}
+            onChange={toggleAll}
+            aria-label="Select all payments"
+            className="size-3.5 accent-[#1a1204]"
+          />
+        ),
+        className: "w-12",
+        render: (p) => (
+          <input
+            type="checkbox"
+            checked={selected.includes(p.id)}
+            onChange={() => toggleOne(p.id)}
+            aria-label={`Select ${p.player}`}
+            className="size-3.5 accent-[#d4af37]"
+          />
+        ),
+      },
+      {
+        key: "player",
+        header: "PLAYER",
+        render: (p) => (
+          <>
+            <p className="text-sm font-semibold text-[#f5efe0]">{p.player}</p>
+            <span
+              className={`mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.58rem] font-semibold ${
+                p.tier === "VIP"
+                  ? "border-[#d4af37]/50 bg-[rgba(120,90,20,0.35)] text-[#e8c547]"
+                  : "border-[#2ecc71]/30 bg-[rgba(22,90,50,0.25)] text-[#9ad9b0]"
+              }`}
+            >
+              {p.tier === "VIP" ? <CrownIcon /> : null}
+              {p.tier}
+            </span>
+          </>
+        ),
+      },
+      {
+        key: "type",
+        header: "TYPE",
+        render: (p) => (
+          <span
+            className={`inline-flex items-center gap-1 text-[0.78rem] font-bold tracking-wide ${
+              p.type === "DEPOSIT" ? "text-[#7dffa3]" : "text-[#ff8f8f]"
+            }`}
+          >
+            {p.type === "DEPOSIT" ? <UpIcon /> : <DownIcon />}
+            {p.type === "WITHDRAW" ? "CASHOUT" : p.type}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        header: "STATUS",
+        render: (p) => (
+          <span className="text-[0.72rem] font-semibold uppercase tracking-wide text-[#c5bba3]">
+            {p.status}
+          </span>
+        ),
+      },
+      {
+        key: "amountMmk",
+        header: "AMOUNT MMK",
+        render: (p) => (
+          <>
+            <p className="text-sm font-semibold tabular-nums text-[#f5efe0]">
+              {formatMmk(p.amountMmk)}
+            </p>
+            <p className="text-[0.62rem] text-[#8a8070]">MMK</p>
+          </>
+        ),
+      },
+      {
+        key: "amountUsd",
+        header: "AMOUNT USD",
+        render: (p) => (
+          <>
+            <p className="text-sm font-semibold tabular-nums text-[#f5efe0]">
+              {formatUsd(p.amountUsd)}
+            </p>
+            <p className="text-[0.62rem] text-[#8a8070]">USD</p>
+          </>
+        ),
+      },
+      {
+        key: "method",
+        header: "METHOD",
+        render: (p) => (
+          <span className="inline-flex items-center gap-2">
+            <MethodBadge method={p.method} />
+            <span className="text-sm text-[#e8e0d0]">{p.method}</span>
+          </span>
+        ),
+      },
+      {
+        key: "reference",
+        header: "PAYOUT / REF",
+        render: (p) =>
+          p.type === "WITHDRAW" ? (
+            <div className="space-y-0.5 text-[0.78rem] text-[#c5bba3]">
+              <p>
+                <span className="text-[#8a8070]">Name:</span> {p.accountName}
+              </p>
+              <p className="font-mono">
+                <span className="text-[#8a8070]">Phone:</span> {p.reference}
+              </p>
+            </div>
+          ) : (
+            <p className="font-mono text-[0.78rem] text-[#c5bba3]">{p.reference}</p>
+          ),
+      },
+      {
+        key: "requestedAt",
+        header: "REQUESTED AT",
+        className: "whitespace-nowrap",
+        render: (p) => (
+          <span className="text-[0.78rem] text-[#a89a78]">{p.requestedAt}</span>
+        ),
+      },
+      {
+        key: "actions",
+        header: "ACTIONS",
+        align: "center",
+        render: (p) => {
+          const busy = actionId === p.id;
+          if (p.status !== "pending") {
+            return (
+              <p className="text-center text-[0.72rem] uppercase tracking-wide text-[#8a8070]">
+                {p.status}
+              </p>
+            );
+          }
+          return (
+            <div className="flex items-center justify-center gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onApprove?.(p.id)}
+                className="sd-gold-btn inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[0.65rem] font-extrabold tracking-[0.12em] text-[#1a1204] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <CheckIcon />
+                {busy ? "…" : "APPROVE"}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onReject?.(p.id)}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#e74c3c]/45 bg-[rgba(90,20,20,0.55)] px-3 py-1.5 text-[0.65rem] font-extrabold tracking-[0.12em] text-[#ffb0b0] transition hover:border-[#e74c3c]/80 hover:bg-[rgba(120,30,30,0.65)] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <XIcon />
+                REJECT
+              </button>
+            </div>
+          );
+        },
+      },
+    ],
+    [actionId, allIds, allSelected, onApprove, onReject, selected],
+  );
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#d4af37]/35 bg-[#0c0c0c]">
-      {error ? (
-        <div className="border-b border-[#e74c3c]/35 bg-[rgba(120,30,30,0.25)] px-4 py-2.5 text-[0.82rem] text-[#ff8f8f]">
-          {error}
-        </div>
-      ) : null}
-
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[1180px] border-collapse text-left">
-          <thead>
-            <tr className="bg-[linear-gradient(180deg,#e0c56a_0%,#d4af37_55%,#b8922a_100%)] text-[#1a1204]">
-              <th className="w-12 px-3 py-3">
-                <input
-                  type="checkbox"
-                  checked={allSelected}
-                  onChange={toggleAll}
-                  aria-label="Select all payments"
-                  className="size-3.5 accent-[#1a1204]"
-                />
-              </th>
-              <th className="px-3 py-3 text-[0.65rem] font-extrabold tracking-[0.14em]">
-                PLAYER
-              </th>
-              <th className="px-3 py-3 text-[0.65rem] font-extrabold tracking-[0.14em]">
-                TYPE
-              </th>
-              <th className="px-3 py-3 text-[0.65rem] font-extrabold tracking-[0.14em]">
-                STATUS
-              </th>
-              <th className="px-3 py-3 text-[0.65rem] font-extrabold tracking-[0.14em]">
-                AMOUNT MMK
-              </th>
-              <th className="px-3 py-3 text-[0.65rem] font-extrabold tracking-[0.14em]">
-                AMOUNT USD
-              </th>
-              <th className="px-3 py-3 text-[0.65rem] font-extrabold tracking-[0.14em]">
-                METHOD
-              </th>
-              <th className="px-3 py-3 text-[0.65rem] font-extrabold tracking-[0.14em]">
-                PAYOUT / REF
-              </th>
-              <th className="px-3 py-3 text-[0.65rem] font-extrabold tracking-[0.14em]">
-                REQUESTED AT
-              </th>
-              <th className="px-3 py-3 text-center text-[0.65rem] font-extrabold tracking-[0.14em]">
-                ACTIONS
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td
-                  colSpan={10}
-                  className="px-4 py-10 text-center text-sm text-[#8a8070]"
-                >
-                  Loading payments…
-                </td>
-              </tr>
-            ) : payments.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={10}
-                  className="px-4 py-10 text-center text-sm text-[#8a8070]"
-                >
-                  No payment requests in this list.
-                </td>
-              </tr>
-            ) : (
-              payments.map((p) => {
-                const busy = actionId === p.id;
-                const canReview = p.status === "pending";
-                return (
-                  <tr
-                    key={p.id}
-                    className="border-t border-[#2a2418] transition hover:bg-white/[0.02]"
-                  >
-                    <td className="px-3 py-3.5">
-                      <input
-                        type="checkbox"
-                        checked={selected.includes(p.id)}
-                        onChange={() => toggleOne(p.id)}
-                        aria-label={`Select ${p.player}`}
-                        className="size-3.5 accent-[#d4af37]"
-                      />
-                    </td>
-                    <td className="px-3 py-3.5">
-                      <p className="text-sm font-semibold text-[#f5efe0]">
-                        {p.player}
-                      </p>
-                      <span
-                        className={`mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.58rem] font-semibold ${
-                          p.tier === "VIP"
-                            ? "border-[#d4af37]/50 bg-[rgba(120,90,20,0.35)] text-[#e8c547]"
-                            : "border-[#2ecc71]/30 bg-[rgba(22,90,50,0.25)] text-[#9ad9b0]"
-                        }`}
-                      >
-                        {p.tier === "VIP" ? <CrownIcon /> : null}
-                        {p.tier}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3.5">
-                      <span
-                        className={`inline-flex items-center gap-1 text-[0.78rem] font-bold tracking-wide ${
-                          p.type === "DEPOSIT"
-                            ? "text-[#7dffa3]"
-                            : "text-[#ff8f8f]"
-                        }`}
-                      >
-                        {p.type === "DEPOSIT" ? <UpIcon /> : <DownIcon />}
-                        {p.type === "WITHDRAW" ? "CASHOUT" : p.type}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3.5">
-                      <span className="text-[0.72rem] font-semibold uppercase tracking-wide text-[#c5bba3]">
-                        {p.status}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3.5">
-                      <p className="text-sm font-semibold tabular-nums text-[#f5efe0]">
-                        {formatMmk(p.amountMmk)}
-                      </p>
-                      <p className="text-[0.62rem] text-[#8a8070]">MMK</p>
-                    </td>
-                    <td className="px-3 py-3.5">
-                      <p className="text-sm font-semibold tabular-nums text-[#f5efe0]">
-                        {formatUsd(p.amountUsd)}
-                      </p>
-                      <p className="text-[0.62rem] text-[#8a8070]">USD</p>
-                    </td>
-                    <td className="px-3 py-3.5">
-                      <span className="inline-flex items-center gap-2">
-                        <MethodBadge method={p.method} />
-                        <span className="text-sm text-[#e8e0d0]">{p.method}</span>
-                      </span>
-                    </td>
-                    <td className="px-3 py-3.5 text-[0.78rem] text-[#c5bba3]">
-                      {p.type === "WITHDRAW" ? (
-                        <div className="space-y-0.5">
-                          <p>
-                            <span className="text-[#8a8070]">Name:</span>{" "}
-                            {p.accountName}
-                          </p>
-                          <p className="font-mono">
-                            <span className="text-[#8a8070]">Phone:</span>{" "}
-                            {p.reference}
-                          </p>
-                        </div>
-                      ) : (
-                        <p className="font-mono">{p.reference}</p>
-                      )}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3.5 text-[0.78rem] text-[#a89a78]">
-                      {p.requestedAt}
-                    </td>
-                    <td className="px-3 py-3.5">
-                      {canReview ? (
-                        <div className="flex items-center justify-center gap-2">
-                          <button
-                            type="button"
-                            disabled={busy || actionId != null}
-                            onClick={() => onApprove?.(p.id)}
-                            className="sd-gold-btn inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[0.65rem] font-extrabold tracking-[0.12em] text-[#1a1204] disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            <CheckIcon />
-                            {busy ? "…" : "APPROVE"}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busy || actionId != null}
-                            onClick={() => onReject?.(p.id)}
-                            className="inline-flex items-center gap-1.5 rounded-md border border-[#e74c3c]/45 bg-[rgba(90,20,20,0.55)] px-3 py-1.5 text-[0.65rem] font-extrabold tracking-[0.12em] text-[#ffb0b0] transition hover:border-[#e74c3c]/80 hover:bg-[rgba(120,30,30,0.65)] disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            <XIcon />
-                            REJECT
-                          </button>
-                        </div>
-                      ) : (
-                        <p className="text-center text-[0.72rem] uppercase tracking-wide text-[#8a8070]">
-                          {p.status}
-                        </p>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="flex flex-col gap-3 border-t border-[#2a2418] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-start gap-2 text-[0.72rem] leading-relaxed text-[#8a8070]">
-          <ChipIcon />
-          For cashout (withdraw), pay to the Name + Phone shown, then Approve.
-        </p>
-        <div className="flex items-center gap-3">
-          <p className="text-[0.72rem] font-semibold tracking-[0.1em] text-[#e8c547]">
-            {payments.length} {countLabel}
+    <DataTable
+      columns={columns}
+      rows={payments}
+      rowKey={(payment) => payment.id}
+      loading={loading}
+      loadingText="Loading payments…"
+      emptyText="No payment requests in this list."
+      minWidthClass="min-w-[1180px]"
+      page={page}
+      limit={limit}
+      total={total}
+      onPageChange={onPageChange}
+      onLimitChange={onLimitChange}
+      banner={
+        error ? (
+          <div className="border-b border-[#e74c3c]/35 bg-[rgba(120,30,30,0.25)] px-4 py-2.5 text-[0.82rem] text-[#ff8f8f]">
+            {error}
+          </div>
+        ) : null
+      }
+      footerNote={
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="flex items-start gap-2 leading-relaxed">
+            <ChipIcon />
+            For cashout (withdraw), pay to the Name + Phone shown, then Approve.
           </p>
           <button
             type="button"
@@ -268,8 +262,8 @@ export function PaymentsTable({
             REFRESH
           </button>
         </div>
-      </div>
-    </div>
+      }
+    />
   );
 }
 

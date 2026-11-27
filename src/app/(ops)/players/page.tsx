@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   PlayersToolbar,
   type StatusFilter,
@@ -16,6 +16,10 @@ import {
   type PlayerRow,
 } from "@/components/players/players-data";
 import {
+  removePlayerFromCache,
+  replacePlayerInCache,
+  setPlayerBalanceInCache,
+  setPlayerBlockedInCache,
   useAdjustPlayerBalanceMutation,
   useBlockPlayerMutation,
   useCreatePlayerMutation,
@@ -24,13 +28,31 @@ import {
   useUnblockPlayerMutation,
   useUpdatePlayerMutation,
 } from "@/store/api/playersApi";
+import { useGetMasterAgentsQuery } from "@/store/api/agentsApi";
+import { useGetAdminRateQuery } from "@/store/api/paymentsApi";
+import { useAppDispatch, useAppStore } from "@/store/hooks";
 
 export default function PlayersPage() {
+  const dispatch = useAppDispatch();
+  const store = useAppStore();
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [masterAgentId, setMasterAgentId] = useState<number | null>(null);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [busyId, setBusyId] = useState<number | null>(null);
   const [adjustTarget, setAdjustTarget] = useState<PlayerRow | null>(null);
   const [formMode, setFormMode] = useState<"create" | "edit" | null>(null);
   const [editTarget, setEditTarget] = useState<PlayerRow | null>(null);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      setDebouncedQuery(query.trim());
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(id);
+  }, [query]);
 
   const blockedParam =
     statusFilter === "Blocked"
@@ -39,39 +61,73 @@ export default function PlayersPage() {
         ? ("false" as const)
         : undefined;
 
-  const { data, isFetching, isError, error, refetch } = useGetAdminPlayersQuery({
-    search: query.trim() || undefined,
+  const listArgs = {
+    search: debouncedQuery || undefined,
     blocked: blockedParam,
-    page: 1,
-    limit: 100,
-  });
+    masterAgentId: masterAgentId ?? undefined,
+    page,
+    limit,
+  };
+  const { data, isFetching, isError, error, refetch } = useGetAdminPlayersQuery(
+    listArgs,
+    { refetchOnMountOrArgChange: true },
+  );
+  const { data: agentsData, isLoading: agentsLoading } = useGetMasterAgentsQuery();
+  const { data: rateData } = useGetAdminRateQuery();
+  const mmkPerUsd = Number(rateData?.mmkPerUsd || 4500);
 
-  const [blockPlayer, { isLoading: blocking }] = useBlockPlayerMutation();
-  const [unblockPlayer, { isLoading: unblocking }] = useUnblockPlayerMutation();
+  const [blockPlayer] = useBlockPlayerMutation();
+  const [unblockPlayer] = useUnblockPlayerMutation();
   const [adjustBalance, { isLoading: adjusting }] =
     useAdjustPlayerBalanceMutation();
   const [createPlayer, { isLoading: creating }] = useCreatePlayerMutation();
   const [updatePlayer, { isLoading: updating }] = useUpdatePlayerMutation();
-  const [deletePlayer, { isLoading: deleting }] = useDeletePlayerMutation();
+  const [deletePlayer] = useDeletePlayerMutation();
   const [actionError, setActionError] = useState<string | null>(null);
 
+  // While filter/search is fetching, clear rows so cached previous filter
+  // does not stay on screen.
   const players = useMemo(
-    () => (data?.items ?? []).map(mapAdminPlayerToRow),
-    [data],
+    () => (isFetching ? [] : (data?.items ?? []).map(mapAdminPlayerToRow)),
+    [data, isFetching],
+  );
+  const total = data?.total ?? 0;
+
+  const onToggleBlock = useCallback(
+    async (id: number, currentlyBlocked: boolean) => {
+      setActionError(null);
+      setBusyId(id);
+      const nextBlocked = !currentlyBlocked;
+      const patches = setPlayerBlockedInCache(
+        dispatch,
+        store.getState(),
+        id,
+        nextBlocked,
+      );
+      try {
+        if (currentlyBlocked) {
+          await unblockPlayer({ id }).unwrap();
+        } else {
+          await blockPlayer({ id }).unwrap();
+        }
+      } catch (err) {
+        patches.forEach((patch) => patch.undo());
+        setActionError(extractError(err));
+      } finally {
+        setBusyId(null);
+      }
+    },
+    [blockPlayer, dispatch, store, unblockPlayer],
   );
 
-  async function onToggleBlock(id: number, currentlyBlocked: boolean) {
-    setActionError(null);
-    try {
-      if (currentlyBlocked) {
-        await unblockPlayer({ id }).unwrap();
-      } else {
-        await blockPlayer({ id }).unwrap();
-      }
-    } catch (err) {
-      setActionError(extractError(err));
-    }
-  }
+  const onAdjust = useCallback((player: PlayerRow) => {
+    setAdjustTarget(player);
+  }, []);
+
+  const onEdit = useCallback((player: PlayerRow) => {
+    setEditTarget(player);
+    setFormMode("edit");
+  }, []);
 
   async function onAdjustSubmit(input: {
     direction: "credit" | "debit";
@@ -80,12 +136,18 @@ export default function PlayersPage() {
   }) {
     if (!adjustTarget) return;
     setActionError(null);
-    await adjustBalance({
+    const result = await adjustBalance({
       id: adjustTarget.id,
       direction: input.direction,
       amount: input.amount,
       note: input.note,
     }).unwrap();
+    setPlayerBalanceInCache(
+      dispatch,
+      store.getState(),
+      adjustTarget.id,
+      result.balance,
+    );
   }
 
   async function onFormSubmit(values: PlayerFormValues) {
@@ -100,7 +162,7 @@ export default function PlayersPage() {
       return;
     }
     if (formMode === "edit" && editTarget) {
-      await updatePlayer({
+      const updated = await updatePlayer({
         id: editTarget.id,
         body: {
           nickname: values.nickname,
@@ -108,21 +170,30 @@ export default function PlayersPage() {
           country: values.country ?? null,
         },
       }).unwrap();
+      replacePlayerInCache(dispatch, store.getState(), updated);
     }
   }
 
-  async function onDelete(player: PlayerRow) {
-    const ok = window.confirm(
-      `Delete player "${player.username}"?\nOnly allowed if they have no bet/win or payment history.`,
-    );
-    if (!ok) return;
-    setActionError(null);
-    try {
-      await deletePlayer({ id: player.id }).unwrap();
-    } catch (err) {
-      setActionError(extractError(err));
-    }
-  }
+  const onDelete = useCallback(
+    async (player: PlayerRow) => {
+      const ok = window.confirm(
+        `Delete player "${player.username}"?\nOnly allowed if they have no bet/win or payment history.`,
+      );
+      if (!ok) return;
+      setActionError(null);
+      setBusyId(player.id);
+      const patches = removePlayerFromCache(dispatch, store.getState(), player.id);
+      try {
+        await deletePlayer({ id: player.id }).unwrap();
+      } catch (err) {
+        patches.forEach((patch) => patch.undo());
+        setActionError(extractError(err));
+      } finally {
+        setBusyId(null);
+      }
+    },
+    [deletePlayer, dispatch, store],
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -142,7 +213,17 @@ export default function PlayersPage() {
         query={query}
         onQueryChange={setQuery}
         statusFilter={statusFilter}
-        onStatusFilterChange={setStatusFilter}
+        onStatusFilterChange={(next) => {
+          setStatusFilter(next);
+          setPage(1);
+        }}
+        masterAgents={agentsData?.items ?? []}
+        masterAgentId={masterAgentId}
+        onMasterAgentChange={(next) => {
+          setMasterAgentId(next);
+          setPage(1);
+        }}
+        agentsLoading={agentsLoading}
         onCreate={() => {
           setEditTarget(null);
           setFormMode("create");
@@ -169,16 +250,20 @@ export default function PlayersPage() {
       ) : (
         <PlayersTable
           players={players}
-          loading={isFetching && !data}
-          actionBusy={
-            blocking || unblocking || adjusting || creating || updating || deleting
-          }
-          onToggleBlock={onToggleBlock}
-          onAdjust={setAdjustTarget}
-          onEdit={(p) => {
-            setEditTarget(p);
-            setFormMode("edit");
+          mmkPerUsd={mmkPerUsd}
+          loading={isFetching}
+          busyId={busyId}
+          page={page}
+          limit={limit}
+          total={total}
+          onPageChange={setPage}
+          onLimitChange={(next) => {
+            setLimit(next);
+            setPage(1);
           }}
+          onToggleBlock={onToggleBlock}
+          onAdjust={onAdjust}
+          onEdit={onEdit}
           onDelete={onDelete}
         />
       )}
@@ -186,6 +271,7 @@ export default function PlayersPage() {
       {adjustTarget ? (
         <AdjustBalanceModal
           player={adjustTarget}
+          mmkPerUsd={mmkPerUsd}
           busy={adjusting}
           onClose={() => setAdjustTarget(null)}
           onSubmit={onAdjustSubmit}

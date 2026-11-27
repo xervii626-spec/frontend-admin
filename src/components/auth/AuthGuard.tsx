@@ -15,7 +15,6 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   const { isError, isFetching, data } = useAdminMeQuery(undefined, {
     skip: !hydrated || !accessToken,
-    refetchOnMountOrArgChange: true,
   });
 
   useEffect(() => {

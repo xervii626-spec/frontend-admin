@@ -1,7 +1,7 @@
 const ALERTS = [
   {
     title: "High Risk Deposit",
-    detail: "player_9x7q · $1,000 USD",
+    detail: "player_9x7q · $1,000 USD · ≈ 4.5M MMK",
     level: "HIGH" as const,
     note: "Large first-time deposit flagged for review",
   },

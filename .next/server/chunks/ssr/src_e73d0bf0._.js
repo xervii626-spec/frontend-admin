@@ -207,7 +207,12 @@ function formatUsd(n) {
         maximumFractionDigits: 2
     });
 }
-function PlayersTable({ players, loading, actionBusy, onToggleBlock, onAdjust, onEdit, onDelete }) {
+function formatMmk(usd, rate) {
+    return (usd * rate).toLocaleString("en-US", {
+        maximumFractionDigits: 0
+    });
+}
+const PlayersTable = memo(function PlayersTable({ players, mmkPerUsd = 4500, loading, busyId, onToggleBlock, onAdjust, onEdit, onDelete }) {
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: "overflow-hidden rounded-xl border border-[#d4af37]/35 bg-[#0c0c0c]",
         children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -224,7 +229,7 @@ function PlayersTable({ players, loading, actionBusy, onToggleBlock, onAdjust, o
                                     children: "USER"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                    lineNumber: 44,
+                                    lineNumber: 59,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -232,15 +237,15 @@ function PlayersTable({ players, loading, actionBusy, onToggleBlock, onAdjust, o
                                     children: "NICK"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                    lineNumber: 47,
+                                    lineNumber: 62,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
                                     className: "px-4 py-3 text-[0.68rem] font-extrabold tracking-[0.16em]",
-                                    children: "BALANCE USD"
+                                    children: "BALANCE"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                    lineNumber: 50,
+                                    lineNumber: 65,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -248,7 +253,7 @@ function PlayersTable({ players, loading, actionBusy, onToggleBlock, onAdjust, o
                                     children: "STATUS"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                    lineNumber: 53,
+                                    lineNumber: 68,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -256,18 +261,18 @@ function PlayersTable({ players, loading, actionBusy, onToggleBlock, onAdjust, o
                                     children: "ACTIONS"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                    lineNumber: 56,
+                                    lineNumber: 71,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/players/PlayersTable.tsx",
-                            lineNumber: 43,
+                            lineNumber: 58,
                             columnNumber: 13
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/components/players/PlayersTable.tsx",
-                        lineNumber: 42,
+                        lineNumber: 57,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -278,12 +283,12 @@ function PlayersTable({ players, loading, actionBusy, onToggleBlock, onAdjust, o
                                 children: "Loading players…"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                lineNumber: 64,
+                                lineNumber: 79,
                                 columnNumber: 17
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/players/PlayersTable.tsx",
-                            lineNumber: 63,
+                            lineNumber: 78,
                             columnNumber: 15
                         }, this) : players.length === 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
                             children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -292,12 +297,12 @@ function PlayersTable({ players, loading, actionBusy, onToggleBlock, onAdjust, o
                                 children: "No players match your filters."
                             }, void 0, false, {
                                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                lineNumber: 73,
+                                lineNumber: 88,
                                 columnNumber: 17
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/players/PlayersTable.tsx",
-                            lineNumber: 72,
+                            lineNumber: 87,
                             columnNumber: 15
                         }, this) : players.map((p)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
                                 className: "border-t border-[#2a2418] transition hover:bg-white/[0.02]",
@@ -312,7 +317,7 @@ function PlayersTable({ players, loading, actionBusy, onToggleBlock, onAdjust, o
                                                     children: p.initials
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                    lineNumber: 88,
+                                                    lineNumber: 103,
                                                     columnNumber: 23
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -323,7 +328,7 @@ function PlayersTable({ players, loading, actionBusy, onToggleBlock, onAdjust, o
                                                             children: p.username
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                            lineNumber: 92,
+                                                            lineNumber: 107,
                                                             columnNumber: 25
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -336,24 +341,24 @@ function PlayersTable({ players, loading, actionBusy, onToggleBlock, onAdjust, o
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                            lineNumber: 95,
+                                                            lineNumber: 110,
                                                             columnNumber: 25
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                    lineNumber: 91,
+                                                    lineNumber: 106,
                                                     columnNumber: 23
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                            lineNumber: 87,
+                                            lineNumber: 102,
                                             columnNumber: 21
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                        lineNumber: 86,
+                                        lineNumber: 101,
                                         columnNumber: 19
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -361,39 +366,55 @@ function PlayersTable({ players, loading, actionBusy, onToggleBlock, onAdjust, o
                                         children: p.nick
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                        lineNumber: 101,
+                                        lineNumber: 116,
                                         columnNumber: 19
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
                                         className: "px-4 py-3.5",
-                                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                            className: "inline-flex items-center gap-2",
-                                            children: [
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                    className: "text-sm font-semibold tabular-nums text-[#f5efe0]",
-                                                    children: formatUsd(p.balanceUsd)
-                                                }, void 0, false, {
-                                                    fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                    lineNumber: 104,
-                                                    columnNumber: 23
-                                                }, this),
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                    className: "rounded-md border border-[#2ecc71]/35 bg-[rgba(22,90,50,0.3)] px-1.5 py-0.5 text-[0.58rem] font-bold tracking-wide text-[#7dffa3]",
-                                                    children: "USD"
-                                                }, void 0, false, {
-                                                    fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                    lineNumber: 107,
-                                                    columnNumber: 23
-                                                }, this)
-                                            ]
-                                        }, void 0, true, {
-                                            fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                            lineNumber: 103,
-                                            columnNumber: 21
-                                        }, this)
-                                    }, void 0, false, {
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                                className: "text-sm font-semibold tabular-nums text-[#f5efe0]",
+                                                children: [
+                                                    "$",
+                                                    formatUsd(p.balanceUsd),
+                                                    " ",
+                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                        className: "text-[0.68rem] font-normal text-[#8a8070]",
+                                                        children: "USD"
+                                                    }, void 0, false, {
+                                                        fileName: "[project]/src/components/players/PlayersTable.tsx",
+                                                        lineNumber: 120,
+                                                        columnNumber: 23
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "[project]/src/components/players/PlayersTable.tsx",
+                                                lineNumber: 118,
+                                                columnNumber: 21
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                                className: "mt-0.5 text-[0.78rem] tabular-nums text-[#e8c547]",
+                                                children: [
+                                                    formatMmk(p.balanceUsd, mmkPerUsd),
+                                                    " ",
+                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                        className: "text-[0.65rem] text-[#8a8070]",
+                                                        children: "MMK"
+                                                    }, void 0, false, {
+                                                        fileName: "[project]/src/components/players/PlayersTable.tsx",
+                                                        lineNumber: 126,
+                                                        columnNumber: 23
+                                                    }, this)
+                                                ]
+                                            }, void 0, true, {
+                                                fileName: "[project]/src/components/players/PlayersTable.tsx",
+                                                lineNumber: 124,
+                                                columnNumber: 21
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
                                         fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                        lineNumber: 102,
+                                        lineNumber: 117,
                                         columnNumber: 19
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -406,19 +427,19 @@ function PlayersTable({ players, loading, actionBusy, onToggleBlock, onAdjust, o
                                                     "aria-hidden": true
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                    lineNumber: 116,
+                                                    lineNumber: 133,
                                                     columnNumber: 23
                                                 }, this),
                                                 p.status
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                            lineNumber: 113,
+                                            lineNumber: 130,
                                             columnNumber: 21
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                        lineNumber: 112,
+                                        lineNumber: 129,
                                         columnNumber: 19
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -428,101 +449,101 @@ function PlayersTable({ players, loading, actionBusy, onToggleBlock, onAdjust, o
                                             children: [
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(ActionBtn, {
                                                     label: "Edit player",
-                                                    disabled: actionBusy,
+                                                    disabled: busyId === p.id,
                                                     onClick: ()=>onEdit?.(p),
                                                     children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(EditIcon, {}, void 0, false, {
                                                         fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                        lineNumber: 132,
+                                                        lineNumber: 149,
                                                         columnNumber: 25
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                    lineNumber: 127,
+                                                    lineNumber: 144,
                                                     columnNumber: 23
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(ActionBtn, {
                                                     label: "Adjust balance",
-                                                    disabled: actionBusy,
+                                                    disabled: busyId === p.id,
                                                     onClick: ()=>onAdjust?.(p),
                                                     children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(AdjustIcon, {}, void 0, false, {
                                                         fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                        lineNumber: 139,
+                                                        lineNumber: 156,
                                                         columnNumber: 25
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                    lineNumber: 134,
+                                                    lineNumber: 151,
                                                     columnNumber: 23
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(ActionBtn, {
                                                     label: p.isBlocked ? "Unblock player" : "Block player",
                                                     danger: !p.isBlocked,
-                                                    disabled: actionBusy,
+                                                    disabled: busyId === p.id,
                                                     onClick: ()=>onToggleBlock?.(p.id, p.isBlocked),
                                                     children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(BlockIcon, {}, void 0, false, {
                                                         fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                        lineNumber: 147,
+                                                        lineNumber: 164,
                                                         columnNumber: 25
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                    lineNumber: 141,
+                                                    lineNumber: 158,
                                                     columnNumber: 23
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(ActionBtn, {
                                                     label: "Delete player",
                                                     danger: true,
-                                                    disabled: actionBusy,
+                                                    disabled: busyId === p.id,
                                                     onClick: ()=>onDelete?.(p),
                                                     children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(DeleteIcon, {}, void 0, false, {
                                                         fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                        lineNumber: 155,
+                                                        lineNumber: 172,
                                                         columnNumber: 25
                                                     }, this)
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                                    lineNumber: 149,
+                                                    lineNumber: 166,
                                                     columnNumber: 23
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                            lineNumber: 126,
+                                            lineNumber: 143,
                                             columnNumber: 21
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                        lineNumber: 125,
+                                        lineNumber: 142,
                                         columnNumber: 19
                                     }, this)
                                 ]
                             }, p.id, true, {
                                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                                lineNumber: 82,
+                                lineNumber: 97,
                                 columnNumber: 17
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/src/components/players/PlayersTable.tsx",
-                        lineNumber: 61,
+                        lineNumber: 76,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                lineNumber: 41,
+                lineNumber: 56,
                 columnNumber: 9
             }, this)
         }, void 0, false, {
             fileName: "[project]/src/components/players/PlayersTable.tsx",
-            lineNumber: 40,
+            lineNumber: 55,
             columnNumber: 7
         }, this)
     }, void 0, false, {
         fileName: "[project]/src/components/players/PlayersTable.tsx",
-        lineNumber: 39,
+        lineNumber: 54,
         columnNumber: 5
     }, this);
-}
+});
 function ActionBtn({ children, label, danger = false, disabled, onClick }) {
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
         type: "button",
@@ -534,7 +555,7 @@ function ActionBtn({ children, label, danger = false, disabled, onClick }) {
         children: children
     }, void 0, false, {
         fileName: "[project]/src/components/players/PlayersTable.tsx",
-        lineNumber: 183,
+        lineNumber: 200,
         columnNumber: 5
     }, this);
 }
@@ -551,12 +572,12 @@ function AdjustIcon() {
             d: "M12 5v14M5 12h14"
         }, void 0, false, {
             fileName: "[project]/src/components/players/PlayersTable.tsx",
-            lineNumber: 203,
+            lineNumber: 220,
             columnNumber: 7
         }, this)
     }, void 0, false, {
         fileName: "[project]/src/components/players/PlayersTable.tsx",
-        lineNumber: 202,
+        lineNumber: 219,
         columnNumber: 5
     }, this);
 }
@@ -574,20 +595,20 @@ function EditIcon() {
                 d: "M12 20h9"
             }, void 0, false, {
                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                lineNumber: 211,
+                lineNumber: 228,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                 d: "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"
             }, void 0, false, {
                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                lineNumber: 212,
+                lineNumber: 229,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/players/PlayersTable.tsx",
-        lineNumber: 210,
+        lineNumber: 227,
         columnNumber: 5
     }, this);
 }
@@ -605,34 +626,34 @@ function DeleteIcon() {
                 d: "M3 6h18"
             }, void 0, false, {
                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                lineNumber: 220,
+                lineNumber: 237,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                 d: "M8 6V4h8v2"
             }, void 0, false, {
                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                lineNumber: 221,
+                lineNumber: 238,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                 d: "M19 6l-1 14H6L5 6"
             }, void 0, false, {
                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                lineNumber: 222,
+                lineNumber: 239,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                 d: "M10 11v6M14 11v6"
             }, void 0, false, {
                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                lineNumber: 223,
+                lineNumber: 240,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/players/PlayersTable.tsx",
-        lineNumber: 219,
+        lineNumber: 236,
         columnNumber: 5
     }, this);
 }
@@ -652,14 +673,14 @@ function BlockIcon() {
                 r: "3"
             }, void 0, false, {
                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                lineNumber: 231,
+                lineNumber: 248,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                 d: "M3.5 19c1.1-3.2 3.2-4.8 6.5-4.8 1.2 0 2.3.2 3.2.7"
             }, void 0, false, {
                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                lineNumber: 232,
+                lineNumber: 249,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("circle", {
@@ -668,20 +689,20 @@ function BlockIcon() {
                 r: "3.2"
             }, void 0, false, {
                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                lineNumber: 233,
+                lineNumber: 250,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                 d: "M16.2 16.5h3.6"
             }, void 0, false, {
                 fileName: "[project]/src/components/players/PlayersTable.tsx",
-                lineNumber: 234,
+                lineNumber: 251,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/players/PlayersTable.tsx",
-        lineNumber: 230,
+        lineNumber: 247,
         columnNumber: 5
     }, this);
 }
@@ -698,7 +719,7 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist
 "use client";
 ;
 ;
-function AdjustBalanceModal({ player, busy, onClose, onSubmit }) {
+function AdjustBalanceModal({ player, mmkPerUsd = 4500, busy, onClose, onSubmit }) {
     const [direction, setDirection] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("credit");
     const [amount, setAmount] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("10");
     const [note, setNote] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("");
@@ -740,26 +761,32 @@ function AdjustBalanceModal({ player, busy, onClose, onSubmit }) {
                                     children: "ADJUST BALANCE"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                                    lineNumber: 57,
+                                    lineNumber: 59,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                                     className: "mt-1 text-sm text-[#9a9280]",
                                     children: [
                                         player.username,
-                                        " · wallet $",
+                                        " · $",
                                         player.balanceUsd.toFixed(2),
-                                        " USD"
+                                        " USD ·",
+                                        " ",
+                                        (player.balanceUsd * mmkPerUsd).toLocaleString("en-US", {
+                                            maximumFractionDigits: 0
+                                        }),
+                                        " ",
+                                        "MMK"
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                                    lineNumber: 63,
+                                    lineNumber: 65,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                            lineNumber: 56,
+                            lineNumber: 58,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -770,13 +797,13 @@ function AdjustBalanceModal({ player, busy, onClose, onSubmit }) {
                             children: "✕"
                         }, void 0, false, {
                             fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                            lineNumber: 67,
+                            lineNumber: 73,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                    lineNumber: 55,
+                    lineNumber: 57,
                     columnNumber: 9
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -795,12 +822,12 @@ function AdjustBalanceModal({ player, busy, onClose, onSubmit }) {
                                     children: d
                                 }, d, false, {
                                     fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                                    lineNumber: 80,
+                                    lineNumber: 86,
                                     columnNumber: 15
                                 }, this))
                         }, void 0, false, {
                             fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                            lineNumber: 78,
+                            lineNumber: 84,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
@@ -811,7 +838,7 @@ function AdjustBalanceModal({ player, busy, onClose, onSubmit }) {
                                     children: "AMOUNT (USD)"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                                    lineNumber: 98,
+                                    lineNumber: 104,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -822,13 +849,29 @@ function AdjustBalanceModal({ player, busy, onClose, onSubmit }) {
                                     disabled: busy
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                                    lineNumber: 101,
+                                    lineNumber: 107,
                                     columnNumber: 13
-                                }, this)
+                                }, this),
+                                /^\d+(\.\d{1,4})?$/.test(amount) && Number(amount) > 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    className: "mt-1.5 text-[0.75rem] text-[#e8c547]",
+                                    children: [
+                                        "≈",
+                                        " ",
+                                        (Number(amount) * mmkPerUsd).toLocaleString("en-US", {
+                                            maximumFractionDigits: 0
+                                        }),
+                                        " ",
+                                        "MMK"
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
+                                    lineNumber: 117,
+                                    columnNumber: 15
+                                }, this) : null
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                            lineNumber: 97,
+                            lineNumber: 103,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
@@ -839,7 +882,7 @@ function AdjustBalanceModal({ player, busy, onClose, onSubmit }) {
                                     children: "NOTE (OPTIONAL)"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                                    lineNumber: 113,
+                                    lineNumber: 128,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -850,13 +893,13 @@ function AdjustBalanceModal({ player, busy, onClose, onSubmit }) {
                                     disabled: busy
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                                    lineNumber: 116,
+                                    lineNumber: 131,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                            lineNumber: 112,
+                            lineNumber: 127,
                             columnNumber: 11
                         }, this),
                         error ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -864,7 +907,7 @@ function AdjustBalanceModal({ player, busy, onClose, onSubmit }) {
                             children: error
                         }, void 0, false, {
                             fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                            lineNumber: 126,
+                            lineNumber: 141,
                             columnNumber: 13
                         }, this) : null,
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -878,7 +921,7 @@ function AdjustBalanceModal({ player, busy, onClose, onSubmit }) {
                                     children: "Cancel"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                                    lineNumber: 132,
+                                    lineNumber: 147,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -888,30 +931,30 @@ function AdjustBalanceModal({ player, busy, onClose, onSubmit }) {
                                     children: busy ? "SAVING…" : "CONFIRM"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                                    lineNumber: 140,
+                                    lineNumber: 155,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                            lineNumber: 131,
+                            lineNumber: 146,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-                    lineNumber: 77,
+                    lineNumber: 83,
                     columnNumber: 9
                 }, this)
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-            lineNumber: 49,
+            lineNumber: 51,
             columnNumber: 7
         }, this)
     }, void 0, false, {
         fileName: "[project]/src/components/players/AdjustBalanceModal.tsx",
-        lineNumber: 48,
+        lineNumber: 50,
         columnNumber: 5
     }, this);
 }
@@ -1270,6 +1313,14 @@ function formatRegistered(iso) {
 __turbopack_context__.s([
     "playersApi",
     ()=>playersApi,
+    "removePlayerFromCache",
+    ()=>removePlayerFromCache,
+    "replacePlayerInCache",
+    ()=>replacePlayerInCache,
+    "setPlayerBalanceInCache",
+    ()=>setPlayerBalanceInCache,
+    "setPlayerBlockedInCache",
+    ()=>setPlayerBlockedInCache,
     "useAdjustPlayerBalanceMutation",
     ()=>useAdjustPlayerBalanceMutation,
     "useBlockPlayerMutation",
@@ -1318,51 +1369,84 @@ const playersApi = __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$
                         url: `/admin/players/${id}`,
                         method: "PATCH",
                         body
-                    }),
-                invalidatesTags: [
-                    "Players"
-                ]
+                    })
             }),
             deletePlayer: build.mutation({
                 query: ({ id })=>({
                         url: `/admin/players/${id}`,
                         method: "DELETE"
-                    }),
-                invalidatesTags: [
-                    "Players"
-                ]
+                    })
             }),
             blockPlayer: build.mutation({
                 query: ({ id })=>({
                         url: `/admin/players/${id}/block`,
                         method: "PATCH"
-                    }),
-                invalidatesTags: [
-                    "Players"
-                ]
+                    })
             }),
             unblockPlayer: build.mutation({
                 query: ({ id })=>({
                         url: `/admin/players/${id}/unblock`,
                         method: "PATCH"
-                    }),
-                invalidatesTags: [
-                    "Players"
-                ]
+                    })
             }),
             adjustPlayerBalance: build.mutation({
                 query: ({ id, ...body })=>({
                         url: `/admin/players/${id}/adjust-balance`,
                         method: "POST",
                         body
-                    }),
-                invalidatesTags: [
-                    "Players"
-                ]
+                    })
             })
         })
 });
 const { useGetAdminPlayersQuery, useCreatePlayerMutation, useUpdatePlayerMutation, useDeletePlayerMutation, useBlockPlayerMutation, useUnblockPlayerMutation, useAdjustPlayerBalanceMutation } = playersApi;
+function playerListArgs(args) {
+    return args && typeof args === "object" ? args : undefined;
+}
+function patchPlayerLists(dispatch, state, recipe) {
+    const entries = playersApi.util.selectInvalidatedBy(state, [
+        "Players"
+    ]);
+    return entries.filter((entry)=>entry.endpointName === "getAdminPlayers").map((entry)=>dispatch(playersApi.util.updateQueryData("getAdminPlayers", entry.originalArgs, (draft)=>recipe(draft, entry.originalArgs))));
+}
+function setPlayerBlockedInCache(dispatch, state, id, isBlocked) {
+    return patchPlayerLists(dispatch, state, (draft, args)=>{
+        const blocked = playerListArgs(args)?.blocked;
+        const idx = draft.items.findIndex((player)=>player.id === id);
+        const hide = blocked === "false" && isBlocked || blocked === "true" && !isBlocked;
+        if (idx >= 0 && hide) {
+            draft.items.splice(idx, 1);
+            draft.total = Math.max(0, draft.total - 1);
+            return;
+        }
+        if (idx >= 0) draft.items[idx].isBlocked = isBlocked;
+    });
+}
+function removePlayerFromCache(dispatch, state, id) {
+    return patchPlayerLists(dispatch, state, (draft)=>{
+        const idx = draft.items.findIndex((player)=>player.id === id);
+        if (idx < 0) return;
+        draft.items.splice(idx, 1);
+        draft.total = Math.max(0, draft.total - 1);
+    });
+}
+function setPlayerBalanceInCache(dispatch, state, id, balance) {
+    return patchPlayerLists(dispatch, state, (draft)=>{
+        const row = draft.items.find((player)=>player.id === id);
+        if (!row) return;
+        row.wallet = {
+            realBalance: balance.realBalance,
+            bonusMoney: "bonusMoney" in balance ? balance.bonusMoney : row.wallet?.bonusMoney ?? "0",
+            frozenMoney: "frozenMoney" in balance ? balance.frozenMoney : row.wallet?.frozenMoney ?? "0",
+            bonusWin: "bonusWin" in balance ? balance.bonusWin : row.wallet?.bonusWin ?? "0"
+        };
+    });
+}
+function replacePlayerInCache(dispatch, state, item) {
+    return patchPlayerLists(dispatch, state, (draft)=>{
+        const idx = draft.items.findIndex((player)=>player.id === item.id);
+        if (idx >= 0) draft.items[idx] = item;
+    });
+}
 }),
 "[project]/src/app/(ops)/players/page.tsx [app-ssr] (ecmascript)", ((__turbopack_context__) => {
 "use strict";
@@ -1379,6 +1463,8 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$players
 var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$players$2f$PlayerFormModal$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/components/players/PlayerFormModal.tsx [app-ssr] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$players$2f$players$2d$data$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/components/players/players-data.ts [app-ssr] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/store/api/playersApi.ts [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$paymentsApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/store/api/paymentsApi.ts [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$hooks$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/store/hooks.ts [app-ssr] (ecmascript)");
 "use client";
 ;
 ;
@@ -1388,31 +1474,55 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playe
 ;
 ;
 ;
+;
+;
+const PAGE_SIZE = 20;
 function PlayersPage() {
+    const dispatch = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$hooks$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useAppDispatch"])();
+    const store = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$hooks$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useAppStore"])();
     const [query, setQuery] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("");
+    const [debouncedQuery, setDebouncedQuery] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("");
     const [statusFilter, setStatusFilter] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])("all");
+    const [page, setPage] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(1);
+    const [busyId, setBusyId] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
     const [adjustTarget, setAdjustTarget] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
     const [formMode, setFormMode] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
     const [editTarget, setEditTarget] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        const id = window.setTimeout(()=>{
+            setDebouncedQuery(query.trim());
+            setPage(1);
+        }, 300);
+        return ()=>window.clearTimeout(id);
+    }, [
+        query
+    ]);
     const blockedParam = statusFilter === "Blocked" ? "true" : statusFilter === "Active" ? "false" : undefined;
     const { data, isFetching, isError, error, refetch } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useGetAdminPlayersQuery"])({
-        search: query.trim() || undefined,
+        search: debouncedQuery || undefined,
         blocked: blockedParam,
-        page: 1,
-        limit: 100
+        page,
+        limit: PAGE_SIZE
     });
-    const [blockPlayer, { isLoading: blocking }] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useBlockPlayerMutation"])();
-    const [unblockPlayer, { isLoading: unblocking }] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useUnblockPlayerMutation"])();
+    const { data: rateData } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$paymentsApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useGetAdminRateQuery"])();
+    const mmkPerUsd = Number(rateData?.mmkPerUsd || 4500);
+    const [blockPlayer] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useBlockPlayerMutation"])();
+    const [unblockPlayer] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useUnblockPlayerMutation"])();
     const [adjustBalance, { isLoading: adjusting }] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useAdjustPlayerBalanceMutation"])();
     const [createPlayer, { isLoading: creating }] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCreatePlayerMutation"])();
     const [updatePlayer, { isLoading: updating }] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useUpdatePlayerMutation"])();
-    const [deletePlayer, { isLoading: deleting }] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useDeletePlayerMutation"])();
+    const [deletePlayer] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useDeletePlayerMutation"])();
     const [actionError, setActionError] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
     const players = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useMemo"])(()=>(data?.items ?? []).map(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$players$2f$players$2d$data$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["mapAdminPlayerToRow"]), [
         data
     ]);
-    async function onToggleBlock(id, currentlyBlocked) {
+    const total = data?.total ?? 0;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const onToggleBlock = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])(async (id, currentlyBlocked)=>{
         setActionError(null);
+        setBusyId(id);
+        const nextBlocked = !currentlyBlocked;
+        const patches = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["setPlayerBlockedInCache"])(dispatch, store.getState(), id, nextBlocked);
         try {
             if (currentlyBlocked) {
                 await unblockPlayer({
@@ -1424,18 +1534,34 @@ function PlayersPage() {
                 }).unwrap();
             }
         } catch (err) {
+            patches.forEach((patch)=>patch.undo());
             setActionError(extractError(err));
+        } finally{
+            setBusyId(null);
         }
-    }
+    }, [
+        blockPlayer,
+        dispatch,
+        store,
+        unblockPlayer
+    ]);
+    const onAdjust = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((player)=>{
+        setAdjustTarget(player);
+    }, []);
+    const onEdit = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((player)=>{
+        setEditTarget(player);
+        setFormMode("edit");
+    }, []);
     async function onAdjustSubmit(input) {
         if (!adjustTarget) return;
         setActionError(null);
-        await adjustBalance({
+        const result = await adjustBalance({
             id: adjustTarget.id,
             direction: input.direction,
             amount: input.amount,
             note: input.note
         }).unwrap();
+        (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["setPlayerBalanceInCache"])(dispatch, store.getState(), adjustTarget.id, result.balance);
     }
     async function onFormSubmit(values) {
         setActionError(null);
@@ -1449,7 +1575,7 @@ function PlayersPage() {
             return;
         }
         if (formMode === "edit" && editTarget) {
-            await updatePlayer({
+            const updated = await updatePlayer({
                 id: editTarget.id,
                 body: {
                     nickname: values.nickname,
@@ -1457,20 +1583,30 @@ function PlayersPage() {
                     country: values.country ?? null
                 }
             }).unwrap();
+            (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["replacePlayerInCache"])(dispatch, store.getState(), updated);
         }
     }
-    async function onDelete(player) {
+    const onDelete = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])(async (player)=>{
         const ok = window.confirm(`Delete player "${player.username}"?\nOnly allowed if they have no bet/win or payment history.`);
         if (!ok) return;
         setActionError(null);
+        setBusyId(player.id);
+        const patches = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$playersApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["removePlayerFromCache"])(dispatch, store.getState(), player.id);
         try {
             await deletePlayer({
                 id: player.id
             }).unwrap();
         } catch (err) {
+            patches.forEach((patch)=>patch.undo());
             setActionError(extractError(err));
+        } finally{
+            setBusyId(null);
         }
-    }
+    }, [
+        deletePlayer,
+        dispatch,
+        store
+    ]);
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: "flex flex-col gap-5",
         children: [
@@ -1481,14 +1617,14 @@ function PlayersPage() {
                         children: "PLAYERS"
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/players/page.tsx",
-                        lineNumber: 130,
+                        lineNumber: 193,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "mt-2 h-px max-w-[140px] bg-gradient-to-r from-[#d4af37] via-[#d4af37]/70 to-transparent"
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/players/page.tsx",
-                        lineNumber: 133,
+                        lineNumber: 196,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1500,27 +1636,30 @@ function PlayersPage() {
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/app/(ops)/players/page.tsx",
-                        lineNumber: 134,
+                        lineNumber: 197,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 129,
+                lineNumber: 192,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$players$2f$PlayersToolbar$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["PlayersToolbar"], {
                 query: query,
                 onQueryChange: setQuery,
                 statusFilter: statusFilter,
-                onStatusFilterChange: setStatusFilter,
+                onStatusFilterChange: (next)=>{
+                    setStatusFilter(next);
+                    setPage(1);
+                },
                 onCreate: ()=>{
                     setEditTarget(null);
                     setFormMode("create");
                 }
             }, void 0, false, {
                 fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 141,
+                lineNumber: 204,
                 columnNumber: 7
             }, this),
             actionError ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1528,7 +1667,7 @@ function PlayersPage() {
                 children: actionError
             }, void 0, false, {
                 fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 153,
+                lineNumber: 219,
                 columnNumber: 9
             }, this) : null,
             isError ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1539,7 +1678,7 @@ function PlayersPage() {
                         children: extractError(error)
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/players/page.tsx",
-                        lineNumber: 160,
+                        lineNumber: 226,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1549,38 +1688,97 @@ function PlayersPage() {
                         children: "Retry"
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/players/page.tsx",
-                        lineNumber: 161,
+                        lineNumber: 227,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 159,
+                lineNumber: 225,
                 columnNumber: 9
-            }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$players$2f$PlayersTable$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["PlayersTable"], {
-                players: players,
-                loading: isFetching && !data,
-                actionBusy: blocking || unblocking || adjusting || creating || updating || deleting,
-                onToggleBlock: onToggleBlock,
-                onAdjust: setAdjustTarget,
-                onEdit: (p)=>{
-                    setEditTarget(p);
-                    setFormMode("edit");
-                },
-                onDelete: onDelete
-            }, void 0, false, {
-                fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 170,
-                columnNumber: 9
-            }, this),
+            }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Fragment"], {
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$players$2f$PlayersTable$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["PlayersTable"], {
+                        players: players,
+                        mmkPerUsd: mmkPerUsd,
+                        loading: isFetching && !data,
+                        busyId: busyId,
+                        onToggleBlock: onToggleBlock,
+                        onAdjust: onAdjust,
+                        onEdit: onEdit,
+                        onDelete: onDelete
+                    }, void 0, false, {
+                        fileName: "[project]/src/app/(ops)/players/page.tsx",
+                        lineNumber: 237,
+                        columnNumber: 9
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "flex flex-wrap items-center justify-between gap-3",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                className: "text-[0.72rem] text-[#8a8070]",
+                                children: [
+                                    "Page ",
+                                    page,
+                                    " of ",
+                                    totalPages,
+                                    " · ",
+                                    total,
+                                    " total"
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/src/app/(ops)/players/page.tsx",
+                                lineNumber: 248,
+                                columnNumber: 11
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "flex items-center gap-2",
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        type: "button",
+                                        disabled: page <= 1,
+                                        onClick: ()=>setPage((current)=>Math.max(1, current - 1)),
+                                        className: "rounded-md border border-[#3a3220] bg-[#161616] px-3 py-1.5 text-[0.7rem] text-[#c5bba3] disabled:opacity-40",
+                                        children: "Previous"
+                                    }, void 0, false, {
+                                        fileName: "[project]/src/app/(ops)/players/page.tsx",
+                                        lineNumber: 252,
+                                        columnNumber: 13
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        type: "button",
+                                        disabled: page >= totalPages,
+                                        onClick: ()=>setPage((current)=>current + 1),
+                                        className: "rounded-md border border-[#3a3220] bg-[#161616] px-3 py-1.5 text-[0.7rem] text-[#c5bba3] disabled:opacity-40",
+                                        children: "Next"
+                                    }, void 0, false, {
+                                        fileName: "[project]/src/app/(ops)/players/page.tsx",
+                                        lineNumber: 260,
+                                        columnNumber: 13
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/src/app/(ops)/players/page.tsx",
+                                lineNumber: 251,
+                                columnNumber: 11
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/src/app/(ops)/players/page.tsx",
+                        lineNumber: 247,
+                        columnNumber: 9
+                    }, this)
+                ]
+            }, void 0, true),
             adjustTarget ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$players$2f$AdjustBalanceModal$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["AdjustBalanceModal"], {
                 player: adjustTarget,
+                mmkPerUsd: mmkPerUsd,
                 busy: adjusting,
                 onClose: ()=>setAdjustTarget(null),
                 onSubmit: onAdjustSubmit
             }, void 0, false, {
                 fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 187,
+                lineNumber: 274,
                 columnNumber: 9
             }, this) : null,
             formMode ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$players$2f$PlayerFormModal$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["PlayerFormModal"], {
@@ -1594,13 +1792,13 @@ function PlayersPage() {
                 onSubmit: onFormSubmit
             }, `${formMode}-${editTarget?.id ?? "new"}`, false, {
                 fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 196,
+                lineNumber: 284,
                 columnNumber: 9
             }, this) : null
         ]
     }, void 0, true, {
         fileName: "[project]/src/app/(ops)/players/page.tsx",
-        lineNumber: 128,
+        lineNumber: 191,
         columnNumber: 5
     }, this);
 }

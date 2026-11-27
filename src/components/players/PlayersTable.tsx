@@ -1,11 +1,19 @@
 "use client";
 
+import { useMemo } from "react";
+import { DataTable, type DataColumn } from "@/components/table/DataTable";
 import type { PlayerRow, PlayerStatus } from "./players-data";
 
 type PlayersTableProps = {
   players: PlayerRow[];
+  mmkPerUsd?: number;
   loading?: boolean;
-  actionBusy?: boolean;
+  busyId?: number | null;
+  page: number;
+  limit: number;
+  total: number;
+  onPageChange: (page: number) => void;
+  onLimitChange: (limit: number) => void;
   onToggleBlock?: (id: number, currentlyBlocked: boolean) => void;
   onAdjust?: (player: PlayerRow) => void;
   onEdit?: (player: PlayerRow) => void;
@@ -26,143 +34,146 @@ function formatUsd(n: number) {
   });
 }
 
+function formatMmk(usd: number, rate: number) {
+  return (usd * rate).toLocaleString("en-US", {
+    maximumFractionDigits: 0,
+  });
+}
+
 export function PlayersTable({
   players,
+  mmkPerUsd = 4500,
   loading,
-  actionBusy,
+  busyId,
+  page,
+  limit,
+  total,
+  onPageChange,
+  onLimitChange,
   onToggleBlock,
   onAdjust,
   onEdit,
   onDelete,
 }: PlayersTableProps) {
+  const columns = useMemo<DataColumn<PlayerRow>[]>(
+    () => [
+      {
+        key: "username",
+        header: "USER",
+        render: (p) => (
+          <div className="flex items-center gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#d4af37]/40 bg-[#1a160c] text-[0.7rem] font-bold text-[#e8c547]">
+              {p.initials}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-[#f5efe0]">
+                {p.username}
+              </p>
+              <p className="mt-0.5 text-[0.68rem] text-[#8a8070]">
+                ID {p.id} · Registered: {p.registered}
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: "nick",
+        header: "NICK",
+        render: (p) => <span className="text-sm text-[#e8e0d0]">{p.nick}</span>,
+      },
+      {
+        key: "balance",
+        header: "BALANCE",
+        render: (p) => (
+          <>
+            <p className="text-sm font-semibold tabular-nums text-[#f5efe0]">
+              ${formatUsd(p.balanceUsd)}{" "}
+              <span className="text-[0.68rem] font-normal text-[#8a8070]">
+                USD
+              </span>
+            </p>
+            <p className="mt-0.5 text-[0.78rem] tabular-nums text-[#e8c547]">
+              {formatMmk(p.balanceUsd, mmkPerUsd)}{" "}
+              <span className="text-[0.65rem] text-[#8a8070]">MMK</span>
+            </p>
+          </>
+        ),
+      },
+      {
+        key: "status",
+        header: "STATUS",
+        render: (p) => (
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.68rem] font-semibold ${STATUS_CLASS[p.status]}`}
+          >
+            <span
+              className={`size-1.5 rounded-full ${
+                p.status === "Active" ? "bg-[#2ecc71]" : "bg-[#e74c3c]"
+              }`}
+              aria-hidden
+            />
+            {p.status}
+          </span>
+        ),
+      },
+      {
+        key: "actions",
+        header: "ACTIONS",
+        align: "center",
+        render: (p) => (
+          <div className="flex items-center justify-center gap-1.5">
+            <ActionBtn
+              label="Edit player"
+              disabled={busyId === p.id}
+              onClick={() => onEdit?.(p)}
+            >
+              <EditIcon />
+            </ActionBtn>
+            <ActionBtn
+              label="Adjust balance"
+              disabled={busyId === p.id}
+              onClick={() => onAdjust?.(p)}
+            >
+              <AdjustIcon />
+            </ActionBtn>
+            <ActionBtn
+              label={p.isBlocked ? "Unblock player" : "Block player"}
+              danger={!p.isBlocked}
+              disabled={busyId === p.id}
+              onClick={() => onToggleBlock?.(p.id, p.isBlocked)}
+            >
+              <BlockIcon />
+            </ActionBtn>
+            <ActionBtn
+              label="Delete player"
+              danger
+              disabled={busyId === p.id}
+              onClick={() => onDelete?.(p)}
+            >
+              <DeleteIcon />
+            </ActionBtn>
+          </div>
+        ),
+      },
+    ],
+    [busyId, mmkPerUsd, onAdjust, onDelete, onEdit, onToggleBlock],
+  );
+
   return (
-    <div className="overflow-hidden rounded-xl border border-[#d4af37]/35 bg-[#0c0c0c]">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] border-collapse text-left">
-          <thead>
-            <tr className="bg-[linear-gradient(180deg,#e0c56a_0%,#d4af37_55%,#b8922a_100%)] text-[#1a1204]">
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold tracking-[0.16em]">
-                USER
-              </th>
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold tracking-[0.16em]">
-                NICK
-              </th>
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold tracking-[0.16em]">
-                BALANCE USD
-              </th>
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold tracking-[0.16em]">
-                STATUS
-              </th>
-              <th className="px-4 py-3 text-center text-[0.68rem] font-extrabold tracking-[0.16em]">
-                ACTIONS
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td
-                  colSpan={5}
-                  className="px-4 py-10 text-center text-sm text-[#8a8070]"
-                >
-                  Loading players…
-                </td>
-              </tr>
-            ) : players.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={5}
-                  className="px-4 py-10 text-center text-sm text-[#8a8070]"
-                >
-                  No players match your filters.
-                </td>
-              </tr>
-            ) : (
-              players.map((p) => (
-                <tr
-                  key={p.id}
-                  className="border-t border-[#2a2418] transition hover:bg-white/[0.02]"
-                >
-                  <td className="px-4 py-3.5">
-                    <div className="flex items-center gap-3">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#d4af37]/40 bg-[#1a160c] text-[0.7rem] font-bold text-[#e8c547]">
-                        {p.initials}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[#f5efe0]">
-                          {p.username}
-                        </p>
-                        <p className="mt-0.5 text-[0.68rem] text-[#8a8070]">
-                          ID {p.id} · Registered: {p.registered}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3.5 text-sm text-[#e8e0d0]">{p.nick}</td>
-                  <td className="px-4 py-3.5">
-                    <span className="inline-flex items-center gap-2">
-                      <span className="text-sm font-semibold tabular-nums text-[#f5efe0]">
-                        {formatUsd(p.balanceUsd)}
-                      </span>
-                      <span className="rounded-md border border-[#2ecc71]/35 bg-[rgba(22,90,50,0.3)] px-1.5 py-0.5 text-[0.58rem] font-bold tracking-wide text-[#7dffa3]">
-                        USD
-                      </span>
-                    </span>
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.68rem] font-semibold ${STATUS_CLASS[p.status]}`}
-                    >
-                      <span
-                        className={`size-1.5 rounded-full ${
-                          p.status === "Active" ? "bg-[#2ecc71]" : "bg-[#e74c3c]"
-                        }`}
-                        aria-hidden
-                      />
-                      {p.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <div className="flex items-center justify-center gap-1.5">
-                      <ActionBtn
-                        label="Edit player"
-                        disabled={actionBusy}
-                        onClick={() => onEdit?.(p)}
-                      >
-                        <EditIcon />
-                      </ActionBtn>
-                      <ActionBtn
-                        label="Adjust balance"
-                        disabled={actionBusy}
-                        onClick={() => onAdjust?.(p)}
-                      >
-                        <AdjustIcon />
-                      </ActionBtn>
-                      <ActionBtn
-                        label={p.isBlocked ? "Unblock player" : "Block player"}
-                        danger={!p.isBlocked}
-                        disabled={actionBusy}
-                        onClick={() => onToggleBlock?.(p.id, p.isBlocked)}
-                      >
-                        <BlockIcon />
-                      </ActionBtn>
-                      <ActionBtn
-                        label="Delete player"
-                        danger
-                        disabled={actionBusy}
-                        onClick={() => onDelete?.(p)}
-                      >
-                        <DeleteIcon />
-                      </ActionBtn>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <DataTable
+      columns={columns}
+      rows={players}
+      rowKey={(player) => player.id}
+      loading={loading}
+      loadingText="Loading players…"
+      emptyText="No players match your filters."
+      minWidthClass="min-w-[760px]"
+      page={page}
+      limit={limit}
+      total={total}
+      onPageChange={onPageChange}
+      onLimitChange={onLimitChange}
+    />
   );
 }
 

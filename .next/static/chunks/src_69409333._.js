@@ -904,7 +904,9 @@ __turbopack_context__.s([
     "useGetAdminRateQuery",
     ()=>useGetAdminRateQuery,
     "useRejectPaymentMutation",
-    ()=>useRejectPaymentMutation
+    ()=>useRejectPaymentMutation,
+    "useSetAdminRateMutation",
+    ()=>useSetAdminRateMutation
 ]);
 var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$baseApi$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/store/api/baseApi.ts [app-client] (ecmascript)");
 ;
@@ -914,6 +916,19 @@ const paymentsApi = __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store
                 query: ()=>"/admin/payments/rate",
                 providesTags: [
                     "Payments"
+                ],
+                keepUnusedDataFor: 30
+            }),
+            setAdminRate: build.mutation({
+                query: (body)=>({
+                        url: "/admin/payments/rate",
+                        method: "PUT",
+                        body
+                    }),
+                invalidatesTags: [
+                    "Payments",
+                    "Dashboard",
+                    "Activity"
                 ]
             }),
             getAdminPayments: build.query({
@@ -936,7 +951,8 @@ const paymentsApi = __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store
                 },
                 providesTags: [
                     "Payments"
-                ]
+                ],
+                keepUnusedDataFor: 30
             }),
             approvePayment: build.mutation({
                 query: (param)=>{
@@ -972,7 +988,7 @@ const paymentsApi = __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store
             })
         })
 });
-const { useGetAdminRateQuery, useGetAdminPaymentsQuery, useApprovePaymentMutation, useRejectPaymentMutation } = paymentsApi;
+const { useGetAdminRateQuery, useSetAdminRateMutation, useGetAdminPaymentsQuery, useApprovePaymentMutation, useRejectPaymentMutation } = paymentsApi;
 if (typeof globalThis.$RefreshHelpers$ === 'object' && globalThis.$RefreshHelpers !== null) {
     __turbopack_context__.k.registerExports(__turbopack_context__.m, globalThis.$RefreshHelpers$);
 }
@@ -1004,11 +1020,15 @@ function PaymentsPage() {
     const [statusTab, setStatusTab] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("pending");
     const [actionId, setActionId] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     const [actionError, setActionError] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
-    const { data: rateData, isFetching: rateLoading } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$paymentsApi$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useGetAdminRateQuery"])();
+    const { data: rateData, isFetching: rateLoading } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$paymentsApi$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useGetAdminRateQuery"])(undefined, {
+        refetchOnMountOrArgChange: true
+    });
     const { data: paymentsData, isFetching: paymentsFetching, refetch } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$paymentsApi$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useGetAdminPaymentsQuery"])({
         status: statusTab === "all" ? undefined : statusTab,
         page: 1,
         limit: 50
+    }, {
+        refetchOnMountOrArgChange: true
     });
     const [approvePayment] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$paymentsApi$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useApprovePaymentMutation"])();
     const [rejectPayment] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$paymentsApi$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRejectPaymentMutation"])();
@@ -1084,7 +1104,7 @@ function PaymentsPage() {
                                 children: "CASHIER DESK"
                             }, void 0, false, {
                                 fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                                lineNumber: 95,
+                                lineNumber: 98,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1094,7 +1114,7 @@ function PaymentsPage() {
                                         className: "h-px flex-1 bg-gradient-to-r from-[#d4af37] to-[#d4af37]/30"
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                                        lineNumber: 99,
+                                        lineNumber: 102,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1102,20 +1122,20 @@ function PaymentsPage() {
                                         children: "◆"
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                                        lineNumber: 100,
+                                        lineNumber: 103,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                         className: "h-px flex-1 bg-gradient-to-l from-[#d4af37] to-[#d4af37]/30"
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                                        lineNumber: 101,
+                                        lineNumber: 104,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                                lineNumber: 98,
+                                lineNumber: 101,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1123,13 +1143,13 @@ function PaymentsPage() {
                                 children: "DEPOSIT & CASHOUT REQUESTS"
                             }, void 0, false, {
                                 fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                                lineNumber: 103,
+                                lineNumber: 106,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                        lineNumber: 94,
+                        lineNumber: 97,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1145,7 +1165,7 @@ function PaymentsPage() {
                                         children: "|"
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                                        lineNumber: 111,
+                                        lineNumber: 114,
                                         columnNumber: 13
                                     }, this),
                                     " ",
@@ -1153,7 +1173,7 @@ function PaymentsPage() {
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                                lineNumber: 109,
+                                lineNumber: 112,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1167,19 +1187,19 @@ function PaymentsPage() {
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                                lineNumber: 113,
+                                lineNumber: 116,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                        lineNumber: 108,
+                        lineNumber: 111,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                lineNumber: 93,
+                lineNumber: 96,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1206,13 +1226,13 @@ function PaymentsPage() {
                         children: label
                     }, key, false, {
                         fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                        lineNumber: 131,
+                        lineNumber: 134,
                         columnNumber: 11
                     }, this);
                 })
             }, void 0, false, {
                 fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                lineNumber: 123,
+                lineNumber: 126,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$payments$2f$PaymentsTable$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["PaymentsTable"], {
@@ -1229,13 +1249,13 @@ function PaymentsPage() {
                 onReject: onReject
             }, void 0, false, {
                 fileName: "[project]/src/app/(ops)/payments/page.tsx",
-                lineNumber: 146,
+                lineNumber: 149,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/app/(ops)/payments/page.tsx",
-        lineNumber: 92,
+        lineNumber: 95,
         columnNumber: 5
     }, this);
 }

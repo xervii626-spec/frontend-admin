@@ -17,12 +17,28 @@ export const settingsApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Settings"],
     }),
-    getDailyLoginBonus: build.query<{ dailyLoginBonusUsd: string }, void>({
+    getDailyLoginBonus: build.query<
+      {
+        dailyLoginBonusUsd: string;
+        pendingDailyLoginBonusUsd: string | null;
+        pendingFrom: string | null;
+        appliesNextYangonDay: boolean;
+        timezone: string;
+      },
+      void
+    >({
       query: () => "/admin/settings/daily-login-bonus",
       providesTags: ["Settings"],
     }),
     setDailyLoginBonus: build.mutation<
-      { key: string; dailyLoginBonusUsd: string },
+      {
+        key: string;
+        dailyLoginBonusUsd: string;
+        pendingDailyLoginBonusUsd: string;
+        pendingFrom: string;
+        appliesNextYangonDay: boolean;
+        timezone: string;
+      },
       { dailyLoginBonusUsd: string }
     >({
       query: (body) => ({

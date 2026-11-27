@@ -1,9 +1,13 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import {
+  NavTransitionProvider,
+  PageOpening,
+  useNavTransition,
+} from "@/components/layout/NavTransition";
 import { useAdminRealtime } from "@/hooks/useAdminRealtime";
 
 function OpsRealtimeBridge({ children }: { children: React.ReactNode }) {
@@ -11,21 +15,25 @@ function OpsRealtimeBridge({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-export default function OpsLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+function OpsMain({ children }: { children: React.ReactNode }) {
+  const { isNavigating } = useNavTransition();
+  return (
+    <main className="flex-1 px-5 py-5 md:px-7 md:py-6">
+      {isNavigating ? <PageOpening /> : children}
+    </main>
+  );
+}
 
+export default function OpsLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard>
       <OpsRealtimeBridge>
-        <AdminShell>
-          <DashboardHeader />
-          <main
-            key={pathname}
-            className="flex-1 px-5 py-5 md:px-7 md:py-6"
-          >
-            {children}
-          </main>
-        </AdminShell>
+        <NavTransitionProvider>
+          <AdminShell>
+            <DashboardHeader />
+            <OpsMain>{children}</OpsMain>
+          </AdminShell>
+        </NavTransitionProvider>
       </OpsRealtimeBridge>
     </AuthGuard>
   );

@@ -171,13 +171,19 @@ function AdminLoginForm() {
                 displayName: res.admin.displayName,
                 role: res.admin.role
             };
+            if (!res.refreshToken) {
+                setError("Login response missing refresh token. Update the API.");
+                return;
+            }
             dispatch((0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$features$2f$auth$2f$authSlice$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["setCredentials"])({
                 accessToken: res.accessToken,
+                refreshToken: res.refreshToken,
                 admin,
                 remember
             }));
             (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$auth$2d$storage$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["saveAuthSession"])({
                 accessToken: res.accessToken,
+                refreshToken: res.refreshToken,
                 admin,
                 remember
             });
@@ -194,7 +200,7 @@ function AdminLoginForm() {
                 "aria-hidden": true
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 82,
+                lineNumber: 88,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -202,7 +208,7 @@ function AdminLoginForm() {
                 "aria-hidden": true
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 86,
+                lineNumber: 92,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$image$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
@@ -215,7 +221,7 @@ function AdminLoginForm() {
                 unoptimized: true
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 91,
+                lineNumber: 97,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$image$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
@@ -228,7 +234,7 @@ function AdminLoginForm() {
                 unoptimized: true
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 100,
+                lineNumber: 106,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$image$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
@@ -241,7 +247,7 @@ function AdminLoginForm() {
                 unoptimized: true
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 109,
+                lineNumber: 115,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$image$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
@@ -254,7 +260,7 @@ function AdminLoginForm() {
                 unoptimized: true
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 118,
+                lineNumber: 124,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -265,7 +271,7 @@ function AdminLoginForm() {
                         className: "mb-5"
                     }, void 0, false, {
                         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                        lineNumber: 129,
+                        lineNumber: 135,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
@@ -273,7 +279,7 @@ function AdminLoginForm() {
                         children: "STAFF ACCESS"
                     }, void 0, false, {
                         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                        lineNumber: 131,
+                        lineNumber: 137,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -283,7 +289,7 @@ function AdminLoginForm() {
                                 className: "h-px flex-1 bg-gradient-to-r from-transparent via-[#d4af37]/80 to-[#d4af37]/50"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                lineNumber: 136,
+                                lineNumber: 142,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -291,20 +297,20 @@ function AdminLoginForm() {
                                 children: "ADMIN PORTAL"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                lineNumber: 137,
+                                lineNumber: 143,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                 className: "h-px flex-1 bg-gradient-to-l from-transparent via-[#d4af37]/80 to-[#d4af37]/50"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                lineNumber: 140,
+                                lineNumber: 146,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                        lineNumber: 135,
+                        lineNumber: 141,
                         columnNumber: 9
                     }, this),
                     error ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -313,7 +319,7 @@ function AdminLoginForm() {
                         children: error
                     }, void 0, false, {
                         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                        lineNumber: 144,
+                        lineNumber: 150,
                         columnNumber: 11
                     }, this) : null,
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -328,7 +334,7 @@ function AdminLoginForm() {
                                         children: "USERNAME"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                        lineNumber: 154,
+                                        lineNumber: 160,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -338,12 +344,12 @@ function AdminLoginForm() {
                                                 className: "pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#d4af37]",
                                                 children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(UserIcon, {}, void 0, false, {
                                                     fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                                    lineNumber: 159,
+                                                    lineNumber: 165,
                                                     columnNumber: 17
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                                lineNumber: 158,
+                                                lineNumber: 164,
                                                 columnNumber: 15
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -357,19 +363,19 @@ function AdminLoginForm() {
                                                 className: "sd-input w-full rounded-lg border border-[#d4af37]/40 bg-[rgba(8,8,8,0.45)] py-[0.78rem] pl-11 pr-3 text-sm text-[#f5efe0] placeholder:text-[#8a8070]/85 disabled:opacity-60"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                                lineNumber: 161,
+                                                lineNumber: 167,
                                                 columnNumber: 15
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                        lineNumber: 157,
+                                        lineNumber: 163,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                lineNumber: 153,
+                                lineNumber: 159,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
@@ -380,7 +386,7 @@ function AdminLoginForm() {
                                         children: "PASSWORD"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                        lineNumber: 175,
+                                        lineNumber: 181,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -390,12 +396,12 @@ function AdminLoginForm() {
                                                 className: "pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#d4af37]",
                                                 children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(LockIcon, {}, void 0, false, {
                                                     fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                                    lineNumber: 180,
+                                                    lineNumber: 186,
                                                     columnNumber: 17
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                                lineNumber: 179,
+                                                lineNumber: 185,
                                                 columnNumber: 15
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -409,7 +415,7 @@ function AdminLoginForm() {
                                                 className: "sd-input w-full rounded-lg border border-[#d4af37]/40 bg-[rgba(8,8,8,0.45)] py-[0.78rem] pl-11 pr-11 text-sm text-[#f5efe0] placeholder:text-[#8a8070]/85 disabled:opacity-60"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                                lineNumber: 182,
+                                                lineNumber: 188,
                                                 columnNumber: 15
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -421,24 +427,24 @@ function AdminLoginForm() {
                                                     open: showPassword
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                                    lineNumber: 198,
+                                                    lineNumber: 204,
                                                     columnNumber: 17
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                                lineNumber: 192,
+                                                lineNumber: 198,
                                                 columnNumber: 15
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                        lineNumber: 178,
+                                        lineNumber: 184,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                lineNumber: 174,
+                                lineNumber: 180,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
@@ -451,14 +457,14 @@ function AdminLoginForm() {
                                         className: "size-3.5 rounded-sm accent-[#d4af37]"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                        lineNumber: 204,
+                                        lineNumber: 210,
                                         columnNumber: 13
                                     }, this),
                                     "Remember me"
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                lineNumber: 203,
+                                lineNumber: 209,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -468,20 +474,20 @@ function AdminLoginForm() {
                                 children: [
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(CrownIcon, {}, void 0, false, {
                                         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                        lineNumber: 218,
+                                        lineNumber: 224,
                                         columnNumber: 13
                                     }, this),
                                     isLoading ? "SIGNING IN…" : "SIGN IN"
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                lineNumber: 213,
+                                lineNumber: 219,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                        lineNumber: 152,
+                        lineNumber: 158,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -489,26 +495,26 @@ function AdminLoginForm() {
                         children: [
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(LockIconSmall, {}, void 0, false, {
                                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                                lineNumber: 224,
+                                lineNumber: 230,
                                 columnNumber: 11
                             }, this),
                             "Secure Admin Access"
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                        lineNumber: 223,
+                        lineNumber: 229,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 128,
+                lineNumber: 134,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-        lineNumber: 81,
+        lineNumber: 87,
         columnNumber: 5
     }, this);
 }
@@ -531,12 +537,12 @@ function CrownIcon() {
             d: "M3 18.2h18V20H3v-1.8Zm1-3.4 2.7-7.2L9.8 12l2.2-7 2.2 7 3.1-4.4 2.7 7.2H4Z"
         }, void 0, false, {
             fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-            lineNumber: 235,
+            lineNumber: 241,
             columnNumber: 7
         }, this)
     }, void 0, false, {
         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-        lineNumber: 234,
+        lineNumber: 240,
         columnNumber: 5
     }, this);
 }
@@ -557,20 +563,20 @@ function UserIcon() {
                 r: "3.5"
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 243,
+                lineNumber: 249,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                 d: "M5 19c1.5-3.5 4-5 7-5s5.5 1.5 7 5"
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 244,
+                lineNumber: 250,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-        lineNumber: 242,
+        lineNumber: 248,
         columnNumber: 5
     }, this);
 }
@@ -593,20 +599,20 @@ function LockIcon() {
                 rx: "2"
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 252,
+                lineNumber: 258,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                 d: "M8 11V8a4 4 0 0 1 8 0v3"
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 253,
+                lineNumber: 259,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-        lineNumber: 251,
+        lineNumber: 257,
         columnNumber: 5
     }, this);
 }
@@ -629,20 +635,20 @@ function LockIconSmall() {
                 rx: "2"
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 261,
+                lineNumber: 267,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                 d: "M8 11V8a4 4 0 0 1 8 0v3"
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 262,
+                lineNumber: 268,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-        lineNumber: 260,
+        lineNumber: 266,
         columnNumber: 5
     }, this);
 }
@@ -663,7 +669,7 @@ function EyeIcon(param) {
                     d: "M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"
                 }, void 0, false, {
                     fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                    lineNumber: 271,
+                    lineNumber: 277,
                     columnNumber: 9
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("circle", {
@@ -672,13 +678,13 @@ function EyeIcon(param) {
                     r: "2.5"
                 }, void 0, false, {
                     fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                    lineNumber: 272,
+                    lineNumber: 278,
                     columnNumber: 9
                 }, this)
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-            lineNumber: 270,
+            lineNumber: 276,
             columnNumber: 7
         }, this);
     }
@@ -695,20 +701,20 @@ function EyeIcon(param) {
                 d: "M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 278,
+                lineNumber: 284,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
                 d: "M4 4l16 16"
             }, void 0, false, {
                 fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-                lineNumber: 279,
+                lineNumber: 285,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/auth/AdminLoginForm.tsx",
-        lineNumber: 277,
+        lineNumber: 283,
         columnNumber: 5
     }, this);
 }

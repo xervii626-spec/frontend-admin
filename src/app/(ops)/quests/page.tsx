@@ -1,15 +1,20 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { DataTable, useClientPage, type DataColumn } from "@/components/table/DataTable";
 import {
   useActivateAdminQuestMutation,
   useCreateAdminQuestMutation,
   useDeactivateAdminQuestMutation,
   useGetAdminQuestsQuery,
+  type AdminQuestItem,
 } from "@/store/api/questsApi";
+import { useGetAdminRateQuery } from "@/store/api/paymentsApi";
 
 export default function QuestsPage() {
   const { data, isFetching, refetch } = useGetAdminQuestsQuery();
+  const { data: rateData } = useGetAdminRateQuery();
+  const mmkPerUsd = Number(rateData?.mmkPerUsd || 4500);
   const [createQuest, { isLoading: creating }] = useCreateAdminQuestMutation();
   const [activate, { isLoading: activating }] = useActivateAdminQuestMutation();
   const [deactivate, { isLoading: deactivating }] =
@@ -24,6 +29,82 @@ export default function QuestsPage() {
   const [rewardUsd, setRewardUsd] = useState("1");
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const quests = useClientPage(data?.items ?? []);
+
+  const columns: DataColumn<AdminQuestItem>[] = [
+    {
+      key: "title",
+      header: "QUEST",
+      render: (q) => (
+        <div className="text-sm text-[#f5efe0]">
+          {q.title}
+          <span className="ml-2 text-[0.65rem] text-[#8a8070]">#{q.id}</span>
+          {q.description ? (
+            <p className="mt-0.5 text-[0.72rem] text-[#8a8070]">{q.description}</p>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      key: "goalLabel",
+      header: "GOAL",
+      render: (q) => (
+        <span className="text-sm text-[#c5bba3]">
+          {q.goalLabel}: {q.targetValue}
+        </span>
+      ),
+    },
+    {
+      key: "rewardUsd",
+      header: "REWARD",
+      render: (q) => (
+        <div className="text-sm tabular-nums">
+          <p className="text-[#f5efe0]">{q.rewardUsd} USD</p>
+          <p className="text-[0.72rem] text-[#e8c547]">
+            ≈{" "}
+            {(Number(q.rewardUsd) * mmkPerUsd).toLocaleString("en-US", {
+              maximumFractionDigits: 0,
+            })}{" "}
+            MMK
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: "playerCount",
+      header: "PLAYERS",
+      render: (q) => <span className="text-sm tabular-nums">{q.playerCount}</span>,
+    },
+    {
+      key: "isActive",
+      header: "STATUS",
+      render: (q) =>
+        q.isActive ? (
+          <span className="text-sm text-[#7dffa3]">Active</span>
+        ) : (
+          <span className="text-sm text-[#ff8f8f]">Off</span>
+        ),
+    },
+    {
+      key: "action",
+      header: "ACTION",
+      align: "center",
+      render: (q) => (
+        <button
+          type="button"
+          disabled={activating || deactivating}
+          onClick={() => onToggle(q.id, q.isActive)}
+          className={`rounded border px-2.5 py-1 text-[0.65rem] font-semibold ${
+            q.isActive
+              ? "border-[#e74c3c]/40 text-[#ff8f8f]"
+              : "border-[#2ecc71]/40 text-[#7dffa3]"
+          }`}
+        >
+          {q.isActive ? "DEACTIVATE" : "ACTIVATE"}
+        </button>
+      ),
+    },
+  ];
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
@@ -112,7 +193,7 @@ export default function QuestsPage() {
           required
         />
         <input
-          placeholder="Reward USD"
+          placeholder="Reward USD (MMK shown in list)"
           value={rewardUsd}
           onChange={(e) => setRewardUsd(e.target.value.replace(/[^\d.]/g, ""))}
           className="rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2 text-sm tabular-nums text-[#f5efe0]"
@@ -130,80 +211,20 @@ export default function QuestsPage() {
       {error ? <p className="text-sm text-[#ff8f8f]">{error}</p> : null}
       {msg ? <p className="text-sm text-[#7dffa3]">{msg}</p> : null}
 
-      <div className="overflow-hidden rounded-xl border border-[#d4af37]/35 bg-[#0c0c0c]">
-        <table className="w-full min-w-[760px] border-collapse text-left">
-          <thead>
-            <tr className="bg-[linear-gradient(180deg,#e0c56a_0%,#d4af37_55%,#b8922a_100%)] text-[#1a1204]">
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold">QUEST</th>
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold">GOAL</th>
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold">REWARD</th>
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold">PLAYERS</th>
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold">STATUS</th>
-              <th className="px-4 py-3 text-center text-[0.68rem] font-extrabold">
-                ACTION
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {(data?.items ?? []).length === 0 ? (
-              <tr>
-                <td
-                  colSpan={6}
-                  className="px-4 py-10 text-center text-sm text-[#8a8070]"
-                >
-                  No quests yet.
-                </td>
-              </tr>
-            ) : (
-              data!.items.map((q) => (
-                <tr key={q.id} className="border-t border-[#2a2418]">
-                  <td className="px-4 py-3 text-sm text-[#f5efe0]">
-                    {q.title}
-                    <span className="ml-2 text-[0.65rem] text-[#8a8070]">
-                      #{q.id}
-                    </span>
-                    {q.description ? (
-                      <p className="mt-0.5 text-[0.72rem] text-[#8a8070]">
-                        {q.description}
-                      </p>
-                    ) : null}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-[#c5bba3]">
-                    {q.goalLabel}: {q.targetValue}
-                  </td>
-                  <td className="px-4 py-3 text-sm tabular-nums">
-                    {q.rewardUsd} USD
-                  </td>
-                  <td className="px-4 py-3 text-sm tabular-nums">
-                    {q.playerCount}
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    {q.isActive ? (
-                      <span className="text-[#7dffa3]">Active</span>
-                    ) : (
-                      <span className="text-[#ff8f8f]">Off</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-center">
-                    <button
-                      type="button"
-                      disabled={activating || deactivating}
-                      onClick={() => onToggle(q.id, q.isActive)}
-                      className={`rounded border px-2.5 py-1 text-[0.65rem] font-semibold ${
-                        q.isActive
-                          ? "border-[#e74c3c]/40 text-[#ff8f8f]"
-                          : "border-[#2ecc71]/40 text-[#7dffa3]"
-                      }`}
-                    >
-                      {q.isActive ? "DEACTIVATE" : "ACTIVATE"}
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        columns={columns}
+        rows={quests.rows}
+        rowKey={(row) => row.id}
+        loading={isFetching && !data}
+        loadingText="Loading quests…"
+        emptyText="No quests yet."
+        minWidthClass="min-w-[760px]"
+        page={quests.page}
+        limit={quests.limit}
+        total={quests.total}
+        onPageChange={quests.setPage}
+        onLimitChange={quests.setLimit}
+      />
     </div>
   );
 }

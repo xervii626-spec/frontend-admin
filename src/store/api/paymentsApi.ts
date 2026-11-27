@@ -1,3 +1,4 @@
+import type { AppDispatch, RootState } from "../store";
 import { baseApi } from "./baseApi";
 
 export type AdminRateResponse = {
@@ -36,12 +37,21 @@ export type AdminPaymentListResponse = {
   items: AdminPaymentItem[];
 };
 
+export type AdminPaymentListArgs =
+  | { status?: string; type?: string; page?: number; limit?: number }
+  | void;
+
+export type AdminPaymentApproveResult = {
+  payment: AdminPaymentItem;
+  balance: { realBalance: string };
+  ledgerId: number;
+};
+
 export const paymentsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getAdminRate: build.query<AdminRateResponse, void>({
       query: () => "/admin/payments/rate",
-      providesTags: ["Payments"],
-      keepUnusedDataFor: 30,
+      providesTags: ["Rate"],
     }),
     setAdminRate: build.mutation<
       { key: string; mmkPerUsd: string },
@@ -52,12 +62,9 @@ export const paymentsApi = baseApi.injectEndpoints({
         method: "PUT",
         body,
       }),
-      invalidatesTags: ["Payments", "Dashboard", "Activity"],
+      invalidatesTags: ["Rate"],
     }),
-    getAdminPayments: build.query<
-      AdminPaymentListResponse,
-      { status?: string; type?: string; page?: number; limit?: number } | void
-    >({
+    getAdminPayments: build.query<AdminPaymentListResponse, AdminPaymentListArgs>({
       query: (params) => ({
         url: "/admin/payments",
         params: {
@@ -69,10 +76,9 @@ export const paymentsApi = baseApi.injectEndpoints({
         },
       }),
       providesTags: ["Payments"],
-      keepUnusedDataFor: 30,
     }),
     approvePayment: build.mutation<
-      unknown,
+      AdminPaymentApproveResult,
       { id: number; adminNote?: string }
     >({
       query: ({ id, adminNote }) => ({
@@ -80,10 +86,9 @@ export const paymentsApi = baseApi.injectEndpoints({
         method: "POST",
         body: adminNote ? { adminNote } : {},
       }),
-      invalidatesTags: ["Payments", "Dashboard"],
     }),
     rejectPayment: build.mutation<
-      unknown,
+      AdminPaymentItem,
       { id: number; adminNote?: string }
     >({
       query: ({ id, adminNote }) => ({
@@ -91,7 +96,6 @@ export const paymentsApi = baseApi.injectEndpoints({
         method: "POST",
         body: adminNote ? { adminNote } : {},
       }),
-      invalidatesTags: ["Payments", "Dashboard"],
     }),
   }),
 });
@@ -103,3 +107,50 @@ export const {
   useApprovePaymentMutation,
   useRejectPaymentMutation,
 } = paymentsApi;
+
+function listArgs(args: AdminPaymentListArgs): Exclude<AdminPaymentListArgs, void> | undefined {
+  return args && typeof args === "object" ? args : undefined;
+}
+
+/** Update every cached payment page in place so Approve/Reject does not reload the table. */
+export function applyPaymentStatusInCache(
+  dispatch: AppDispatch,
+  state: RootState,
+  id: number,
+  status: string,
+  payment?: AdminPaymentItem,
+) {
+  const entries = paymentsApi.util.selectInvalidatedBy(state, ["Payments"]);
+  return entries
+    .filter((entry) => entry.endpointName === "getAdminPayments")
+    .map((entry) =>
+      dispatch(
+        paymentsApi.util.updateQueryData(
+          "getAdminPayments",
+          entry.originalArgs as AdminPaymentListArgs,
+          (draft) => {
+            const params = listArgs(entry.originalArgs as AdminPaymentListArgs);
+            const filter = params?.status;
+            const belongs = !filter || filter === status;
+            const idx = draft.items.findIndex((item) => item.id === id);
+            if (idx >= 0) {
+              if (!belongs) {
+                draft.items.splice(idx, 1);
+                draft.total = Math.max(0, draft.total - 1);
+                return;
+              }
+              if (payment) draft.items[idx] = payment;
+              else draft.items[idx].status = status;
+              return;
+            }
+            if (!payment || !belongs) return;
+            if (draft.items.some((item) => item.id === payment.id)) return;
+            draft.items.unshift(payment);
+            draft.total += 1;
+            const limit = params?.limit ?? draft.limit;
+            if (draft.items.length > limit) draft.items.pop();
+          },
+        ),
+      ),
+    );
+}

@@ -108,15 +108,25 @@ const baseQueryWithReauth: BaseQueryFn<
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithReauth,
+  // Keep pages instant when moving around the admin. Focus refetch was
+  // reloading every open list each time the window was clicked.
+  keepUnusedDataFor: 300,
+  refetchOnFocus: false,
+  refetchOnReconnect: false,
+  // Never block navigation on a refetch — show cache or page loading UI.
+  refetchOnMountOrArgChange: false,
   tagTypes: [
     "AdminMe",
     "Payments",
+    "Rate",
     "Players",
     "Activity",
     "Dashboard",
     "Agents",
     "Settings",
     "Quests",
+    "Announcements",
+    "Faqs",
   ],
   endpoints: () => ({}),
 });

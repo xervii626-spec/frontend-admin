@@ -5,6 +5,7 @@ import type { PlayerRow } from "./players-data";
 
 type Props = {
   player: PlayerRow;
+  mmkPerUsd?: number;
   busy?: boolean;
   onClose: () => void;
   onSubmit: (input: {
@@ -16,6 +17,7 @@ type Props = {
 
 export function AdjustBalanceModal({
   player,
+  mmkPerUsd = 4500,
   busy,
   onClose,
   onSubmit,
@@ -61,7 +63,11 @@ export function AdjustBalanceModal({
               ADJUST BALANCE
             </h3>
             <p className="mt-1 text-sm text-[#9a9280]">
-              {player.username} · wallet ${player.balanceUsd.toFixed(2)} USD
+              {player.username} · ${player.balanceUsd.toFixed(2)} USD ·{" "}
+              {(player.balanceUsd * mmkPerUsd).toLocaleString("en-US", {
+                maximumFractionDigits: 0,
+              })}{" "}
+              MMK
             </p>
           </div>
           <button
@@ -107,6 +113,15 @@ export function AdjustBalanceModal({
               className="w-full rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2.5 text-sm text-[#f5efe0]"
               disabled={busy}
             />
+            {/^\d+(\.\d{1,4})?$/.test(amount) && Number(amount) > 0 ? (
+              <p className="mt-1.5 text-[0.75rem] text-[#e8c547]">
+                ≈{" "}
+                {(Number(amount) * mmkPerUsd).toLocaleString("en-US", {
+                  maximumFractionDigits: 0,
+                })}{" "}
+                MMK
+              </p>
+            ) : null}
           </label>
 
           <label className="block">

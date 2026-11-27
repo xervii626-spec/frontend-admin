@@ -17,6 +17,7 @@ export function useAdminRealtime() {
   const dispatch = useAppDispatch();
   const token = useAppSelector((s) => s.auth.accessToken);
   const esRef = useRef<EventSource | null>(null);
+  const lastInvalidateAt = useRef({ activity: 0, payment: 0 });
 
   useEffect(() => {
     if (!token) {
@@ -55,20 +56,23 @@ export function useAdminRealtime() {
           } catch {
             return;
           }
+          const now = Date.now();
           if (payload.type === "activity") {
-            dispatch(baseApi.util.invalidateTags(["Activity", "Dashboard"]));
+            // Bets can arrive in bursts. Refresh the activity table at most
+            // once every 10s. Header counts poll on their own timer.
+            if (now - lastInvalidateAt.current.activity < 10_000) return;
+            lastInvalidateAt.current.activity = now;
+            dispatch(baseApi.util.invalidateTags(["Activity"]));
             return;
           }
           if (payload.type === "payment") {
-            dispatch(
-              baseApi.util.invalidateTags(["Payments", "Dashboard", "Players"]),
-            );
+            if (now - lastInvalidateAt.current.payment < 3_000) return;
+            lastInvalidateAt.current.payment = now;
+            dispatch(baseApi.util.invalidateTags(["Payments"]));
             return;
           }
           if (payload.type === "rate") {
-            dispatch(
-              baseApi.util.invalidateTags(["Payments", "Dashboard", "Activity"]),
-            );
+            dispatch(baseApi.util.invalidateTags(["Rate"]));
           }
         };
 

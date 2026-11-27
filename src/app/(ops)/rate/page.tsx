@@ -15,10 +15,7 @@ import {
 } from "@/store/api/settingsApi";
 
 export default function RatePage() {
-  const { data, isFetching, isError, error, refetch } = useGetAdminRateQuery(
-    undefined,
-    { refetchOnMountOrArgChange: true },
-  );
+  const { data, isFetching, isError, error, refetch } = useGetAdminRateQuery();
   const [setRate, { isLoading: saving }] = useSetAdminRateMutation();
 
   const { data: tgData, isFetching: tgFetching } = useGetTelegramRegisterQuery();
@@ -61,10 +58,15 @@ export default function RatePage() {
   }, [tgData?.telegramRegisterUrl]);
 
   useEffect(() => {
-    if (typeof dailyData?.dailyLoginBonusUsd === "string") {
+    if (typeof dailyData?.pendingDailyLoginBonusUsd === "string") {
+      setDailyUsd(dailyData.pendingDailyLoginBonusUsd);
+    } else if (typeof dailyData?.dailyLoginBonusUsd === "string") {
       setDailyUsd(dailyData.dailyLoginBonusUsd);
     }
-  }, [dailyData?.dailyLoginBonusUsd]);
+  }, [
+    dailyData?.dailyLoginBonusUsd,
+    dailyData?.pendingDailyLoginBonusUsd,
+  ]);
 
   useEffect(() => {
     if (typeof bigWinData?.bigWinThresholdMmk === "string") {
@@ -182,11 +184,37 @@ export default function RatePage() {
           DAILY LOGIN BONUS
         </p>
         <p className="mt-2 text-sm text-[#9a9280]">
-          Credited to play-only bonusMoney once per Yangon calendar day.
+          Edits apply from the <span className="text-[#e8c547]">next</span>{" "}
+          Yangon calendar day. Today&apos;s claim amount stays unchanged.
         </p>
+        <div className="mt-3 grid gap-2 rounded-lg border border-[#2a2418] bg-[#101010] px-3 py-3 text-sm sm:grid-cols-2">
+          <div>
+            <p className="text-[0.62rem] tracking-[0.12em] text-[#8a8070]">
+              ACTIVE TODAY
+            </p>
+            <p className="mt-1 tabular-nums text-[#f5efe0]">
+              {dailyData?.dailyLoginBonusUsd ?? "—"} USD
+            </p>
+          </div>
+          <div>
+            <p className="text-[0.62rem] tracking-[0.12em] text-[#8a8070]">
+              PENDING (NEXT DAY)
+            </p>
+            <p className="mt-1 tabular-nums text-[#e8c547]">
+              {dailyData?.pendingDailyLoginBonusUsd
+                ? `${dailyData.pendingDailyLoginBonusUsd} USD`
+                : "—"}
+              {dailyData?.pendingFrom ? (
+                <span className="ml-2 text-[0.72rem] text-[#8a8070]">
+                  from {dailyData.pendingFrom}
+                </span>
+              ) : null}
+            </p>
+          </div>
+        </div>
         <label className="mt-4 block">
           <span className="mb-1 block text-[0.7rem] font-semibold tracking-[0.12em] text-[#d4af37]">
-            AMOUNT (USD)
+            NEXT-DAY AMOUNT (USD)
           </span>
           <input
             value={dailyUsd}
@@ -200,17 +228,19 @@ export default function RatePage() {
           <p className="mt-3 text-sm text-[#ff8f8f]">{dailyError}</p>
         ) : null}
         {dailyFlash ? (
-          <p className="mt-3 text-sm text-[#7dffa3]">Daily login bonus saved.</p>
+          <p className="mt-3 text-sm text-[#7dffa3]">
+            Scheduled for next Yangon day.
+          </p>
         ) : null}
         <button
           type="submit"
           disabled={
             dailySaving ||
-            dailyUsd === (dailyData?.dailyLoginBonusUsd ?? "")
+            dailyUsd === (dailyData?.pendingDailyLoginBonusUsd ?? "")
           }
           className="mt-4 rounded-md bg-[linear-gradient(180deg,#e0c56a_0%,#d4af37_55%,#b8922a_100%)] px-4 py-2.5 text-sm font-extrabold tracking-[0.1em] text-[#1a1205] disabled:opacity-60"
         >
-          {dailySaving ? "SAVING…" : "SAVE DAILY BONUS"}
+          {dailySaving ? "SAVING…" : "SCHEDULE NEXT-DAY AMOUNT"}
         </button>
       </form>
 

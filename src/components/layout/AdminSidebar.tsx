@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { SdLogo } from "@/components/brand/SdLogo";
+import { SidebarClock } from "@/components/layout/LocalClock";
+import { useNavTransition } from "@/components/layout/NavTransition";
 
 const NAV = [
   { href: "/dashboard", label: "DASHBOARD", icon: "grid" as const },
@@ -12,33 +12,13 @@ const NAV = [
   { href: "/rate", label: "RATE", icon: "trend" as const },
   { href: "/agents", label: "AGENTS", icon: "agents" as const },
   { href: "/quests", label: "QUESTS", icon: "quests" as const },
+  { href: "/announcements", label: "ANNOUNCE", icon: "announce" as const },
+  { href: "/faqs", label: "FAQS", icon: "faqs" as const },
 ];
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const dateLabel = now
-    .toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      timeZone: "Asia/Yangon",
-    })
-    .toUpperCase();
-
-  const timeLabel = now.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Yangon",
-  });
+  const { navigate, pendingHref } = useNavTransition();
 
   return (
     <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col border-r border-[#2a2418] bg-[#0a0a0a]">
@@ -57,12 +37,14 @@ export function AdminSidebar() {
       <nav className="flex shrink-0 flex-col gap-1.5 px-3 py-4">
         {NAV.map((item) => {
           const active =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
+            (pendingHref ?? pathname) === item.href ||
+            (pendingHref ?? pathname).startsWith(`${item.href}/`);
           return (
-            <Link
+            <button
               key={item.href}
-              href={item.href}
-              className={`group flex items-center gap-3.5 rounded-lg px-3 py-3 text-[0.75rem] font-semibold tracking-[0.14em] transition ${
+              type="button"
+              onClick={() => navigate(item.href)}
+              className={`group flex items-center gap-3.5 rounded-lg px-3 py-3 text-left text-[0.75rem] font-semibold tracking-[0.14em] transition ${
                 active
                   ? "border border-[#2ecc71]/45 bg-[linear-gradient(90deg,rgba(22,90,50,0.5)_0%,rgba(22,90,50,0.16)_100%)] text-[#7dffa3] shadow-[inset_3px_0_0_#2ecc71,0_0_20px_rgba(46,204,113,0.15)]"
                   : "border border-transparent text-[#c4b48a] hover:bg-white/[0.03] hover:text-[#e8c547]"
@@ -78,7 +60,13 @@ export function AdminSidebar() {
                 <NavIcon name={item.icon} />
               </span>
               {item.label}
-            </Link>
+              {pendingHref === item.href ? (
+                <span
+                  className="ml-auto size-2 shrink-0 animate-pulse rounded-full bg-current"
+                  aria-hidden
+                />
+              ) : null}
+            </button>
           );
         })}
       </nav>
@@ -104,18 +92,7 @@ export function AdminSidebar() {
             </p>
           </div>
 
-          <div>
-            <p className="text-[0.62rem] font-semibold tracking-[0.16em] text-[#9a9080]">
-              LOCAL TIME
-            </p>
-            <p className="mt-2 text-[1.05rem] font-semibold tracking-wide text-[#f5efe0]">
-              {dateLabel}
-            </p>
-            <p className="mt-0.5 text-[0.95rem] font-medium text-[#e8c547]">
-              {timeLabel}{" "}
-              <span className="text-[0.72rem] text-[#8a8070]">MYT</span>
-            </p>
-          </div>
+          <SidebarClock />
         </div>
       </div>
     </aside>
@@ -185,6 +162,27 @@ function NavIcon({ name }: { name: (typeof NAV)[number]["icon"] }) {
     return (
       <svg {...common}>
         <path d="M12 3.5 14.2 9.2 20 10l-4.2 3.8L17 20l-5-2.8L7 20l1.2-6.2L4 10l5.8-.8L12 3.5Z" />
+      </svg>
+    );
+  }
+
+  if (name === "announce") {
+    return (
+      <svg {...common}>
+        <path d="M3 10.5v3h3l6 4.5V6L6 10.5H3Z" />
+        <path d="M16 9.2a3.2 3.2 0 0 1 0 5.6" />
+        <path d="M18.2 7a5.6 5.6 0 0 1 0 10" />
+      </svg>
+    );
+  }
+
+  if (name === "faqs") {
+    return (
+      <svg {...common}>
+        <path d="M8 7h8" />
+        <path d="M8 12h8" />
+        <path d="M8 17h5" />
+        <rect x="4" y="3.5" width="16" height="17" rx="2.2" />
       </svg>
     );
   }

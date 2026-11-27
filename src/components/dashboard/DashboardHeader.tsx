@@ -1,24 +1,35 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { clearCredentials } from "@/store/features/auth/authSlice";
 import { clearAuthSession } from "@/lib/auth-storage";
 import { useAdminLogoutMutation } from "@/store/api/authApi";
-import { useGetDashboardSummaryQuery } from "@/store/api/dashboardApi";
+
+const SECTION: Record<string, string> = {
+  "/dashboard": "CONTROL ROOM",
+  "/players": "PLAYERS",
+  "/payments": "PAYMENTS",
+  "/rate": "RATE",
+  "/agents": "AGENTS",
+  "/quests": "QUESTS",
+  "/announcements": "ANNOUNCEMENTS",
+  "/faqs": "FAQS",
+};
 
 export function DashboardHeader() {
   const router = useRouter();
+  const pathname = usePathname();
   const dispatch = useAppDispatch();
   const admin = useAppSelector((s) => s.auth.admin);
   const [logout, { isLoading }] = useAdminLogoutMutation();
-  const { data: summary, isFetching } = useGetDashboardSummaryQuery(undefined, {
-    refetchOnMountOrArgChange: true,
-  });
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const section =
+    Object.entries(SECTION).find(
+      ([href]) => pathname === href || pathname.startsWith(`${href}/`),
+    )?.[1] ?? "OPERATIONS";
 
   useEffect(() => {
     function onDoc(e: MouseEvent) {
@@ -44,12 +55,6 @@ export function DashboardHeader() {
     admin?.displayName ||
     (admin?.role ? admin.role.replace(/^\w/, (c) => c.toUpperCase()) : "Supervisor");
 
-  const rate = summary?.mmkPerUsd
-    ? Number(summary.mmkPerUsd).toLocaleString("en-US", {
-        maximumFractionDigits: 2,
-      })
-    : "—";
-
   return (
     <header className="sticky top-0 z-20 shrink-0 border-b border-[#2a2418] bg-[#070707] px-6 py-4 md:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -65,12 +70,7 @@ export function DashboardHeader() {
             </span>
           </div>
           <p className="mt-1 text-[0.72rem] font-semibold tracking-[0.2em] text-[#8a8070]">
-            CONTROL ROOM DASHBOARD
-            {isFetching ? (
-              <span className="ml-2 font-normal tracking-normal text-[#5c5344]">
-                updating…
-              </span>
-            ) : null}
+            {section}
           </p>
         </div>
 
@@ -108,66 +108,7 @@ export function DashboardHeader() {
           ) : null}
         </div>
       </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <StatChip
-          label="LIVE USERS"
-          value={summary ? String(summary.liveUsers) : "—"}
-          hint="Active logins"
-        />
-        <Link href="/payments?status=pending&type=deposit" className="block">
-          <StatChip
-            label="PENDING DEPOSIT"
-            value={summary ? String(summary.pendingDeposits) : "—"}
-            hint="Awaiting review"
-            accent="gold"
-          />
-        </Link>
-        <Link href="/payments?status=pending&type=withdraw" className="block">
-          <StatChip
-            label="PENDING WITHDRAW"
-            value={summary ? String(summary.pendingWithdrawals) : "—"}
-            hint="Awaiting review"
-            accent="gold"
-          />
-        </Link>
-        <Link href="/rate" className="block">
-          <StatChip
-            label="RATE"
-            value={rate === "—" ? "—" : `1 USD = ${rate} MMK`}
-            hint="FX setting"
-          />
-        </Link>
-      </div>
     </header>
-  );
-}
-
-function StatChip({
-  label,
-  value,
-  hint,
-  accent,
-}: {
-  label: string;
-  value: string;
-  hint: string;
-  accent?: "gold";
-}) {
-  return (
-    <div className="rounded-lg border border-[#2f291c] bg-[#101010] px-3 py-2.5 transition hover:border-[#d4af37]/35">
-      <p className="text-[0.55rem] font-semibold tracking-[0.14em] text-[#8a8070]">
-        {label}
-      </p>
-      <p
-        className={`mt-1 truncate font-[family-name:var(--font-cinzel)] text-[1.05rem] font-semibold tabular-nums ${
-          accent === "gold" ? "text-[#e8c547]" : "text-[#f5efe0]"
-        }`}
-      >
-        {value}
-      </p>
-      <p className="mt-0.5 text-[0.62rem] text-[#5c5344]">{hint}</p>
-    </div>
   );
 }
 

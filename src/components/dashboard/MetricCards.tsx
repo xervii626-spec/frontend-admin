@@ -24,7 +24,7 @@ const METRICS = [
   {
     title: "TODAY HANDLE",
     value: "$2,845,760",
-    sub: "Total wagered",
+    sub: "≈ 12.8B MMK wagered",
     delta: "+18% vs yesterday",
     deltaTone: "up" as const,
     icon: "chart" as const,
@@ -35,7 +35,7 @@ const METRICS = [
   {
     title: "TODAY WIN / LOSS",
     value: "$186,540",
-    sub: "House result",
+    sub: "≈ 839M MMK · house",
     delta: "6.55% Win Rate",
     deltaTone: "neutral" as const,
     icon: "scales" as const,
@@ -55,9 +55,9 @@ const METRICS = [
     points: "2,8 10,10 18,9 26,13 34,12 42,16 50,14",
   },
   {
-    title: "USD BALANCE",
+    title: "TREASURY",
     value: "$1,234,567",
-    sub: "Treasury",
+    sub: "≈ 5.56B MMK",
     delta: "+2.3% vs yesterday",
     deltaTone: "up" as const,
     icon: "dollar" as const,

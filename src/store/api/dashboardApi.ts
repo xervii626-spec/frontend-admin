@@ -14,7 +14,6 @@ export const dashboardApi = baseApi.injectEndpoints({
     getDashboardSummary: build.query<AdminDashboardSummary, void>({
       query: () => "/admin/dashboard/summary",
       providesTags: ["Dashboard"],
-      keepUnusedDataFor: 30,
     }),
   }),
 });

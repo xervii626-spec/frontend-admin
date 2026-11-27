@@ -1,5 +1,12 @@
 "use client";
 
+import { useMemo } from "react";
+import {
+  SearchableSelect,
+  type SearchableSelectOption,
+} from "@/components/ui/SearchableSelect";
+import type { MasterAgentItem } from "@/store/api/agentsApi";
+
 export type StatusFilter = "all" | "Active" | "Blocked";
 
 type PlayersToolbarProps = {
@@ -7,6 +14,10 @@ type PlayersToolbarProps = {
   onQueryChange: (value: string) => void;
   statusFilter: StatusFilter;
   onStatusFilterChange: (value: StatusFilter) => void;
+  masterAgents: MasterAgentItem[];
+  masterAgentId: number | null;
+  onMasterAgentChange: (value: number | null) => void;
+  agentsLoading?: boolean;
   onCreate?: () => void;
 };
 
@@ -15,11 +26,25 @@ export function PlayersToolbar({
   onQueryChange,
   statusFilter,
   onStatusFilterChange,
+  masterAgents,
+  masterAgentId,
+  onMasterAgentChange,
+  agentsLoading,
   onCreate,
 }: PlayersToolbarProps) {
+  const agentOptions = useMemo<SearchableSelectOption[]>(
+    () =>
+      masterAgents.map((agent) => ({
+        value: String(agent.id),
+        label: agent.displayName || agent.username,
+        meta: `@${agent.username}${agent.isActive ? "" : " · blocked"}`,
+      })),
+    [masterAgents],
+  );
+
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="relative min-w-0 flex-1">
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="relative min-w-0 flex-1 basis-[220px]">
         <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#d4af37]">
           <SearchIcon />
         </span>
@@ -31,6 +56,20 @@ export function PlayersToolbar({
           className="sd-input w-full rounded-lg border border-[#3a3220] bg-[#101010] py-2.5 pl-11 pr-3 text-sm text-[#f5efe0] placeholder:text-[#8a8070]"
         />
       </div>
+
+      <SearchableSelect
+        options={agentOptions}
+        value={masterAgentId != null ? String(masterAgentId) : null}
+        onChange={(next) =>
+          onMasterAgentChange(next != null ? Number(next) : null)
+        }
+        placeholder={agentsLoading ? "Loading agents…" : "All master agents"}
+        searchPlaceholder="Search master agent…"
+        allLabel="All master agents"
+        emptyText="No master agent matches"
+        disabled={agentsLoading}
+        className="w-full min-w-[200px] sm:w-[240px] sm:flex-none"
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         <FilterChip

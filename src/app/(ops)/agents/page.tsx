@@ -1,11 +1,13 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { DataTable, useClientPage, type DataColumn } from "@/components/table/DataTable";
 import {
   useActivateMasterAgentMutation,
   useCreateMasterAgentMutation,
   useDeactivateMasterAgentMutation,
   useGetMasterAgentsQuery,
+  type MasterAgentItem,
 } from "@/store/api/agentsApi";
 
 export default function AgentsPage() {
@@ -20,6 +22,68 @@ export default function AgentsPage() {
   const [password, setPassword] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [formMsg, setFormMsg] = useState<string | null>(null);
+  const agents = useClientPage(data?.items ?? []);
+
+  const columns: DataColumn<MasterAgentItem>[] = [
+    {
+      key: "username",
+      header: "USER",
+      render: (row) => (
+        <span className="text-sm text-[#f5efe0]">
+          {row.username}
+          <span className="ml-2 text-[0.65rem] text-[#8a8070]">#{row.id}</span>
+        </span>
+      ),
+    },
+    {
+      key: "displayName",
+      header: "NAME",
+      render: (row) => <span className="text-sm text-[#c5bba3]">{row.displayName}</span>,
+    },
+    {
+      key: "subAgentCount",
+      header: "SUBS",
+      render: (row) => (
+        <span className="text-sm tabular-nums text-[#f5efe0]">{row.subAgentCount}</span>
+      ),
+    },
+    {
+      key: "directPlayerCount",
+      header: "PLAYERS",
+      render: (row) => (
+        <span className="text-sm tabular-nums text-[#f5efe0]">{row.directPlayerCount}</span>
+      ),
+    },
+    {
+      key: "isActive",
+      header: "STATUS",
+      render: (row) =>
+        row.isActive ? (
+          <span className="text-sm text-[#7dffa3]">Active</span>
+        ) : (
+          <span className="text-sm text-[#ff8f8f]">Blocked</span>
+        ),
+    },
+    {
+      key: "action",
+      header: "ACTION",
+      align: "center",
+      render: (row) => (
+        <button
+          type="button"
+          disabled={activating || deactivating}
+          onClick={() => onToggle(row.id, row.isActive)}
+          className={`rounded border px-2.5 py-1 text-[0.65rem] font-semibold tracking-[0.08em] ${
+            row.isActive
+              ? "border-[#e74c3c]/40 text-[#ff8f8f]"
+              : "border-[#2ecc71]/40 text-[#7dffa3]"
+          }`}
+        >
+          {row.isActive ? "DEACTIVATE" : "ACTIVATE"}
+        </button>
+      ),
+    },
+  ];
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
@@ -120,85 +184,19 @@ export default function AgentsPage() {
         <p className="text-sm text-[#ff8f8f]">{extractError(error)}</p>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-[#d4af37]/35 bg-[#0c0c0c]">
-        <table className="w-full min-w-[720px] border-collapse text-left">
-          <thead>
-            <tr className="bg-[linear-gradient(180deg,#e0c56a_0%,#d4af37_55%,#b8922a_100%)] text-[#1a1204]">
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold tracking-[0.14em]">
-                USER
-              </th>
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold tracking-[0.14em]">
-                NAME
-              </th>
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold tracking-[0.14em]">
-                SUBS
-              </th>
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold tracking-[0.14em]">
-                PLAYERS
-              </th>
-              <th className="px-4 py-3 text-[0.68rem] font-extrabold tracking-[0.14em]">
-                STATUS
-              </th>
-              <th className="px-4 py-3 text-center text-[0.68rem] font-extrabold tracking-[0.14em]">
-                ACTION
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {(data?.items ?? []).length === 0 ? (
-              <tr>
-                <td
-                  colSpan={6}
-                  className="px-4 py-10 text-center text-sm text-[#8a8070]"
-                >
-                  No master agents yet.
-                </td>
-              </tr>
-            ) : (
-              data!.items.map((row) => (
-                <tr key={row.id} className="border-t border-[#2a2418]">
-                  <td className="px-4 py-3 text-sm text-[#f5efe0]">
-                    {row.username}
-                    <span className="ml-2 text-[0.65rem] text-[#8a8070]">
-                      #{row.id}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-sm text-[#c5bba3]">
-                    {row.displayName}
-                  </td>
-                  <td className="px-4 py-3 text-sm tabular-nums text-[#f5efe0]">
-                    {row.subAgentCount}
-                  </td>
-                  <td className="px-4 py-3 text-sm tabular-nums text-[#f5efe0]">
-                    {row.directPlayerCount}
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    {row.isActive ? (
-                      <span className="text-[#7dffa3]">Active</span>
-                    ) : (
-                      <span className="text-[#ff8f8f]">Blocked</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-center">
-                    <button
-                      type="button"
-                      disabled={activating || deactivating}
-                      onClick={() => onToggle(row.id, row.isActive)}
-                      className={`rounded border px-2.5 py-1 text-[0.65rem] font-semibold tracking-[0.08em] ${
-                        row.isActive
-                          ? "border-[#e74c3c]/40 text-[#ff8f8f]"
-                          : "border-[#2ecc71]/40 text-[#7dffa3]"
-                      }`}
-                    >
-                      {row.isActive ? "DEACTIVATE" : "ACTIVATE"}
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        columns={columns}
+        rows={agents.rows}
+        rowKey={(row) => row.id}
+        loading={isFetching && !data}
+        loadingText="Loading agents…"
+        emptyText="No master agents yet."
+        page={agents.page}
+        limit={agents.limit}
+        total={agents.total}
+        onPageChange={agents.setPage}
+        onLimitChange={agents.setLimit}
+      />
     </div>
   );
 }

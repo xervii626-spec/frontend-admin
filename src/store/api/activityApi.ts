@@ -40,7 +40,6 @@ export const activityApi = baseApi.injectEndpoints({
         },
       }),
       providesTags: ["Activity"],
-      keepUnusedDataFor: 30,
     }),
   }),
 });

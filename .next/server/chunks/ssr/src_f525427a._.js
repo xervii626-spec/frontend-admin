@@ -45,7 +45,6 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$activ
 ;
 ;
 ;
-const PAGE_SIZE = 20;
 const STATUS_CLASS = {
     Settled: "bg-[rgba(22,90,50,0.55)] text-[#7dffa3] border-[#2ecc71]/35",
     Win: "bg-[rgba(22,90,50,0.35)] text-[#7dffa3] border-[#2ecc71]/50",
@@ -79,15 +78,124 @@ function formatMmk(value) {
         maximumFractionDigits: 2
     });
 }
+const COLUMNS = [
+    {
+        key: "createdAt",
+        header: "TIME",
+        className: "whitespace-nowrap",
+        render: (row)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                className: "tabular-nums text-[#a89a78]",
+                children: formatTime(row.createdAt)
+            }, void 0, false, {
+                fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
+                lineNumber: 53,
+                columnNumber: 7
+            }, ("TURBOPACK compile-time value", void 0))
+    },
+    {
+        key: "username",
+        header: "PLAYER",
+        render: (row)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                className: "inline-flex items-center gap-2",
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                        className: "flex size-6 items-center justify-center rounded-full bg-[#1a160c] text-[0.55rem] font-bold text-[#d4af37]",
+                        children: row.username.slice(-2).toUpperCase()
+                    }, void 0, false, {
+                        fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
+                        lineNumber: 61,
+                        columnNumber: 9
+                    }, ("TURBOPACK compile-time value", void 0)),
+                    row.username
+                ]
+            }, void 0, true, {
+                fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
+                lineNumber: 60,
+                columnNumber: 7
+            }, ("TURBOPACK compile-time value", void 0))
+    },
+    {
+        key: "activity",
+        header: "ACTIVITY",
+        render: (row)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                className: "text-[#d4af37]",
+                children: row.activity
+            }, void 0, false, {
+                fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
+                lineNumber: 71,
+                columnNumber: 22
+            }, ("TURBOPACK compile-time value", void 0))
+    },
+    {
+        key: "gameId",
+        header: "GAME",
+        render: (row)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                className: "text-[#c5bba3]",
+                children: row.gameId != null ? String(row.gameId) : "—"
+            }, void 0, false, {
+                fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
+                lineNumber: 77,
+                columnNumber: 7
+            }, ("TURBOPACK compile-time value", void 0))
+    },
+    {
+        key: "amountUsd",
+        header: "AMOUNT",
+        className: "whitespace-nowrap",
+        render: (row)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                className: "font-semibold tabular-nums",
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                        children: [
+                            "$",
+                            formatUsd(row.amountUsd)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
+                        lineNumber: 88,
+                        columnNumber: 9
+                    }, ("TURBOPACK compile-time value", void 0)),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                        className: "ml-1.5 text-[0.68rem] font-normal text-[#8a8070]",
+                        children: [
+                            "(",
+                            formatMmk(row.amountMmk),
+                            " MMK)"
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
+                        lineNumber: 89,
+                        columnNumber: 9
+                    }, ("TURBOPACK compile-time value", void 0))
+                ]
+            }, void 0, true, {
+                fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
+                lineNumber: 87,
+                columnNumber: 7
+            }, ("TURBOPACK compile-time value", void 0))
+    },
+    {
+        key: "statusLabel",
+        header: "STATUS",
+        render: (row)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                className: `inline-flex rounded-md border px-2 py-0.5 text-[0.62rem] font-semibold tracking-wide ${STATUS_CLASS[row.statusLabel] ?? "bg-[#1a160c] text-[#c5bba3] border-[#3a3220]"}`,
+                children: row.statusLabel
+            }, void 0, false, {
+                fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
+                lineNumber: 99,
+                columnNumber: 7
+            }, ("TURBOPACK compile-time value", void 0))
+    }
+];
 function RecentActivity() {
     const [page, setPage] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(1);
+    const [limit, setLimit] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(20);
     const { data, isLoading, isError, isFetching, refetch } = (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$activityApi$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useGetAdminActivityQuery"])({
         page,
-        limit: PAGE_SIZE
+        limit
     });
     const rows = data?.items ?? [];
     const total = data?.total ?? 0;
-    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("section", {
         className: "sd-dash-card flex min-h-[70vh] w-full flex-col rounded-xl border border-[#2f291c] bg-[#101010]",
         children: [
@@ -99,7 +207,7 @@ function RecentActivity() {
                         children: "RECENT ACTIVITY"
                     }, void 0, false, {
                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                        lineNumber: 57,
+                        lineNumber: 123,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -109,13 +217,13 @@ function RecentActivity() {
                         children: isFetching ? "Refreshing…" : "Refresh"
                     }, void 0, false, {
                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                        lineNumber: 60,
+                        lineNumber: 126,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                lineNumber: 56,
+                lineNumber: 122,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -133,7 +241,7 @@ function RecentActivity() {
                                         children: "TIME"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                        lineNumber: 73,
+                                        lineNumber: 139,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -141,7 +249,7 @@ function RecentActivity() {
                                         children: "PLAYER"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                        lineNumber: 74,
+                                        lineNumber: 140,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -149,7 +257,7 @@ function RecentActivity() {
                                         children: "ACTIVITY"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                        lineNumber: 75,
+                                        lineNumber: 141,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -157,7 +265,7 @@ function RecentActivity() {
                                         children: "GAME"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                        lineNumber: 76,
+                                        lineNumber: 142,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -165,7 +273,7 @@ function RecentActivity() {
                                         children: "AMOUNT"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                        lineNumber: 77,
+                                        lineNumber: 143,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
@@ -173,18 +281,18 @@ function RecentActivity() {
                                         children: "STATUS"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                        lineNumber: 78,
+                                        lineNumber: 144,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                lineNumber: 72,
+                                lineNumber: 138,
                                 columnNumber: 13
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                            lineNumber: 71,
+                            lineNumber: 137,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
@@ -196,12 +304,12 @@ function RecentActivity() {
                                         children: "Loading activity…"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                        lineNumber: 84,
+                                        lineNumber: 150,
                                         columnNumber: 17
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                    lineNumber: 83,
+                                    lineNumber: 149,
                                     columnNumber: 15
                                 }, this),
                                 !isLoading && isError && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
@@ -211,12 +319,12 @@ function RecentActivity() {
                                         children: "Could not load activity. Check admin login / API."
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                        lineNumber: 94,
+                                        lineNumber: 160,
                                         columnNumber: 17
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                    lineNumber: 93,
+                                    lineNumber: 159,
                                     columnNumber: 15
                                 }, this),
                                 !isLoading && !isError && rows.length === 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
@@ -226,12 +334,12 @@ function RecentActivity() {
                                         children: "No bet / win activity yet."
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                        lineNumber: 104,
+                                        lineNumber: 170,
                                         columnNumber: 17
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                    lineNumber: 103,
+                                    lineNumber: 169,
                                     columnNumber: 15
                                 }, this),
                                 !isLoading && !isError && rows.map((row)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
@@ -242,7 +350,7 @@ function RecentActivity() {
                                                 children: formatTime(row.createdAt)
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                                lineNumber: 119,
+                                                lineNumber: 185,
                                                 columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -255,19 +363,19 @@ function RecentActivity() {
                                                             children: row.username.slice(-2).toUpperCase()
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                                            lineNumber: 124,
+                                                            lineNumber: 190,
                                                             columnNumber: 23
                                                         }, this),
                                                         row.username
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                                    lineNumber: 123,
+                                                    lineNumber: 189,
                                                     columnNumber: 21
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                                lineNumber: 122,
+                                                lineNumber: 188,
                                                 columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -275,7 +383,7 @@ function RecentActivity() {
                                                 children: row.activity
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                                lineNumber: 130,
+                                                lineNumber: 196,
                                                 columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -283,7 +391,7 @@ function RecentActivity() {
                                                 children: row.gameId != null ? String(row.gameId) : "—"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                                lineNumber: 131,
+                                                lineNumber: 197,
                                                 columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -296,7 +404,7 @@ function RecentActivity() {
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                                        lineNumber: 135,
+                                                        lineNumber: 201,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -308,13 +416,13 @@ function RecentActivity() {
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                                        lineNumber: 136,
+                                                        lineNumber: 202,
                                                         columnNumber: 21
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                                lineNumber: 134,
+                                                lineNumber: 200,
                                                 columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
@@ -324,35 +432,35 @@ function RecentActivity() {
                                                     children: row.statusLabel
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                                    lineNumber: 141,
+                                                    lineNumber: 207,
                                                     columnNumber: 21
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                                lineNumber: 140,
+                                                lineNumber: 206,
                                                 columnNumber: 19
                                             }, this)
                                         ]
                                     }, row.id, true, {
                                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                        lineNumber: 115,
+                                        lineNumber: 181,
                                         columnNumber: 17
                                     }, this))
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                            lineNumber: 81,
+                            lineNumber: 147,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                    lineNumber: 70,
+                    lineNumber: 136,
                     columnNumber: 9
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                lineNumber: 69,
+                lineNumber: 135,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -372,7 +480,7 @@ function RecentActivity() {
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                        lineNumber: 157,
+                        lineNumber: 223,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -386,7 +494,7 @@ function RecentActivity() {
                                 children: "Previous"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                lineNumber: 162,
+                                lineNumber: 228,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -397,25 +505,25 @@ function RecentActivity() {
                                 children: "Next"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                                lineNumber: 170,
+                                lineNumber: 236,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                        lineNumber: 161,
+                        lineNumber: 227,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                lineNumber: 156,
+                lineNumber: 222,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-        lineNumber: 55,
+        lineNumber: 121,
         columnNumber: 5
     }, this);
 }
