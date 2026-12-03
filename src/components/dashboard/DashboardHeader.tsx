@@ -13,6 +13,7 @@ const SECTION: Record<string, string> = {
   "/payments": "PAYMENTS",
   "/rate": "RATE",
   "/agents": "AGENTS",
+  "/leaderboard": "LEADERBOARD",
   "/quests": "QUESTS",
   "/announcements": "ANNOUNCEMENTS",
   "/faqs": "FAQS",
@@ -56,7 +57,7 @@ export function DashboardHeader() {
     (admin?.role ? admin.role.replace(/^\w/, (c) => c.toUpperCase()) : "Supervisor");
 
   return (
-    <header className="sticky top-0 z-20 shrink-0 border-b border-[#2a2418] bg-[#070707] px-6 py-4 md:px-8">
+    <header className="sticky top-0 z-20 shrink-0 border-b border-[#2a2418] bg-[#070707]/95 px-6 py-4 backdrop-blur-sm md:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">

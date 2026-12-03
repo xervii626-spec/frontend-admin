@@ -2,18 +2,21 @@
 
 import { useMemo, useState } from "react";
 import { DataTable, type DataColumn } from "@/components/table/DataTable";
-import type { PaymentRow } from "./payments-data";
+import { amountMmkColorClass, type PaymentRow } from "./payments-data";
 
 type PaymentsTableProps = {
   payments: PaymentRow[];
   loading?: boolean;
+  loadingMore?: boolean;
   actionId?: number | null;
   error?: string | null;
   page: number;
   limit: number;
   total: number;
+  hasMore?: boolean;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
+  onLoadMore?: () => void;
   onRefresh?: () => void;
   onApprove?: (id: number) => void;
   onReject?: (id: number) => void;
@@ -23,23 +26,19 @@ function formatMmk(n: number) {
   return n.toLocaleString("en-US");
 }
 
-function formatUsd(n: number) {
-  return n.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
-
 export function PaymentsTable({
   payments,
   loading,
+  loadingMore,
   actionId,
   error,
   page,
   limit,
   total,
+  hasMore = false,
   onPageChange,
   onLimitChange,
+  onLoadMore,
   onRefresh,
   onApprove,
   onReject,
@@ -88,19 +87,7 @@ export function PaymentsTable({
         key: "player",
         header: "PLAYER",
         render: (p) => (
-          <>
-            <p className="text-sm font-semibold text-[#f5efe0]">{p.player}</p>
-            <span
-              className={`mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.58rem] font-semibold ${
-                p.tier === "VIP"
-                  ? "border-[#d4af37]/50 bg-[rgba(120,90,20,0.35)] text-[#e8c547]"
-                  : "border-[#2ecc71]/30 bg-[rgba(22,90,50,0.25)] text-[#9ad9b0]"
-              }`}
-            >
-              {p.tier === "VIP" ? <CrownIcon /> : null}
-              {p.tier}
-            </span>
-          </>
+          <p className="text-sm font-semibold text-[#f5efe0]">{p.player}</p>
         ),
       },
       {
@@ -128,26 +115,16 @@ export function PaymentsTable({
       },
       {
         key: "amountMmk",
-        header: "AMOUNT MMK",
+        header: "AMOUNT",
         render: (p) => (
-          <>
-            <p className="text-sm font-semibold tabular-nums text-[#f5efe0]">
-              {formatMmk(p.amountMmk)}
-            </p>
-            <p className="text-[0.62rem] text-[#8a8070]">MMK</p>
-          </>
-        ),
-      },
-      {
-        key: "amountUsd",
-        header: "AMOUNT USD",
-        render: (p) => (
-          <>
-            <p className="text-sm font-semibold tabular-nums text-[#f5efe0]">
-              {formatUsd(p.amountUsd)}
-            </p>
-            <p className="text-[0.62rem] text-[#8a8070]">USD</p>
-          </>
+          <p
+            className={`text-sm font-semibold tabular-nums ${amountMmkColorClass(p.amountMmk)}`}
+          >
+            {formatMmk(p.amountMmk)}{" "}
+            <span className="text-[0.65rem] font-normal text-[#8a8070]">
+              MMK
+            </span>
+          </p>
         ),
       },
       {
@@ -176,14 +153,6 @@ export function PaymentsTable({
           ) : (
             <p className="font-mono text-[0.78rem] text-[#c5bba3]">{p.reference}</p>
           ),
-      },
-      {
-        key: "requestedAt",
-        header: "REQUESTED AT",
-        className: "whitespace-nowrap",
-        render: (p) => (
-          <span className="text-[0.78rem] text-[#a89a78]">{p.requestedAt}</span>
-        ),
       },
       {
         key: "actions",
@@ -232,6 +201,7 @@ export function PaymentsTable({
       rows={payments}
       rowKey={(payment) => payment.id}
       loading={loading}
+      loadingMore={loadingMore}
       loadingText="Loading payments…"
       emptyText="No payment requests in this list."
       minWidthClass="min-w-[1180px]"
@@ -240,6 +210,9 @@ export function PaymentsTable({
       total={total}
       onPageChange={onPageChange}
       onLimitChange={onLimitChange}
+      infinite
+      hasMore={hasMore}
+      onLoadMore={onLoadMore}
       banner={
         error ? (
           <div className="border-b border-[#e74c3c]/35 bg-[rgba(120,30,30,0.25)] px-4 py-2.5 text-[0.82rem] text-[#ff8f8f]">
@@ -252,6 +225,9 @@ export function PaymentsTable({
           <p className="flex items-start gap-2 leading-relaxed">
             <ChipIcon />
             For cashout (withdraw), pay to the Name + Phone shown, then Approve.
+            <span className="text-[#6a6255]">
+              · Showing {payments.length} of {total}
+            </span>
           </p>
           <button
             type="button"
@@ -287,14 +263,6 @@ function MethodBadge({ method }: { method: string }) {
     <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#d4af37]/45 bg-[#1a160c] text-[0.55rem] font-black text-[#e8c547]">
       PAY
     </span>
-  );
-}
-
-function CrownIcon() {
-  return (
-    <svg width="10" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M3 18.2h18V20H3v-1.8Zm1-3.4 2.7-7.2L9.8 12l2.2-7 2.2 7 3.1-4.4 2.7 7.2H4Z" />
-    </svg>
   );
 }
 

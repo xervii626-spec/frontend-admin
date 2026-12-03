@@ -1,216 +1,248 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { DataTable, useClientPage, type DataColumn } from "@/components/table/DataTable";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  AgentsToolbar,
+  type AgentStatusFilter,
+} from "@/components/agents/AgentsToolbar";
+import { AgentsTable } from "@/components/agents/AgentsTable";
+import {
+  AgentFormModal,
+  type AgentFormValues,
+} from "@/components/agents/AgentFormModal";
+import { useServerInfiniteList } from "@/hooks/useServerInfiniteList";
+import { extractApiError } from "@/lib/extractApiError";
 import {
   useActivateMasterAgentMutation,
   useCreateMasterAgentMutation,
   useDeactivateMasterAgentMutation,
   useGetMasterAgentsQuery,
+  useUpdateMasterAgentMutation,
   type MasterAgentItem,
 } from "@/store/api/agentsApi";
 
 export default function AgentsPage() {
-  const { data, isFetching, isError, error, refetch } = useGetMasterAgentsQuery();
+  const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<AgentStatusFilter>("all");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [formMode, setFormMode] = useState<"create" | "edit" | null>(null);
+  const [editTarget, setEditTarget] = useState<MasterAgentItem | null>(null);
+  const successTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebouncedQuery(query.trim()), 300);
+    return () => window.clearTimeout(id);
+  }, [query]);
+
+  useEffect(() => {
+    return () => {
+      if (successTimer.current) clearTimeout(successTimer.current);
+    };
+  }, []);
+
+  const activeParam =
+    statusFilter === "Active"
+      ? ("true" as const)
+      : statusFilter === "Blocked"
+        ? ("false" as const)
+        : undefined;
+
+  const filterKey = `${debouncedQuery}|${statusFilter}|${limit}`;
+  const { data, isFetching, isLoading, isError, error, refetch } =
+    useGetMasterAgentsQuery({
+      search: debouncedQuery || undefined,
+      active: activeParam,
+      page,
+      limit,
+    });
+
   const [createMaster, { isLoading: creating }] = useCreateMasterAgentMutation();
-  const [activate, { isLoading: activating }] = useActivateMasterAgentMutation();
-  const [deactivate, { isLoading: deactivating }] =
-    useDeactivateMasterAgentMutation();
+  const [updateMaster, { isLoading: updating }] = useUpdateMasterAgentMutation();
+  const [activate] = useActivateMasterAgentMutation();
+  const [deactivate] = useDeactivateMasterAgentMutation();
 
-  const [username, setUsername] = useState("");
-  const [displayName, setDisplayName] = useState("");
-  const [password, setPassword] = useState("");
-  const [formError, setFormError] = useState<string | null>(null);
-  const [formMsg, setFormMsg] = useState<string | null>(null);
-  const agents = useClientPage(data?.items ?? []);
+  const pageItems = useMemo(() => data?.items ?? [], [data]);
+  const { rows: agents, total, hasMore, loadMore, setRows } =
+    useServerInfiniteList({
+      pageItems,
+      total: data?.total,
+      page,
+      setPage,
+      filterKey,
+      isFetching,
+    });
 
-  const columns: DataColumn<MasterAgentItem>[] = [
-    {
-      key: "username",
-      header: "USER",
-      render: (row) => (
-        <span className="text-sm text-[#f5efe0]">
-          {row.username}
-          <span className="ml-2 text-[0.65rem] text-[#8a8070]">#{row.id}</span>
-        </span>
-      ),
-    },
-    {
-      key: "displayName",
-      header: "NAME",
-      render: (row) => <span className="text-sm text-[#c5bba3]">{row.displayName}</span>,
-    },
-    {
-      key: "subAgentCount",
-      header: "SUBS",
-      render: (row) => (
-        <span className="text-sm tabular-nums text-[#f5efe0]">{row.subAgentCount}</span>
-      ),
-    },
-    {
-      key: "directPlayerCount",
-      header: "PLAYERS",
-      render: (row) => (
-        <span className="text-sm tabular-nums text-[#f5efe0]">{row.directPlayerCount}</span>
-      ),
-    },
-    {
-      key: "isActive",
-      header: "STATUS",
-      render: (row) =>
-        row.isActive ? (
-          <span className="text-sm text-[#7dffa3]">Active</span>
-        ) : (
-          <span className="text-sm text-[#ff8f8f]">Blocked</span>
-        ),
-    },
-    {
-      key: "action",
-      header: "ACTION",
-      align: "center",
-      render: (row) => (
-        <button
-          type="button"
-          disabled={activating || deactivating}
-          onClick={() => onToggle(row.id, row.isActive)}
-          className={`rounded border px-2.5 py-1 text-[0.65rem] font-semibold tracking-[0.08em] ${
-            row.isActive
-              ? "border-[#e74c3c]/40 text-[#ff8f8f]"
-              : "border-[#2ecc71]/40 text-[#7dffa3]"
-          }`}
-        >
-          {row.isActive ? "DEACTIVATE" : "ACTIVATE"}
-        </button>
-      ),
-    },
-  ];
-
-  async function onCreate(e: FormEvent) {
-    e.preventDefault();
-    setFormError(null);
-    setFormMsg(null);
-    try {
-      await createMaster({
-        username: username.trim(),
-        displayName: displayName.trim(),
-        password,
-      }).unwrap();
-      setUsername("");
-      setDisplayName("");
-      setPassword("");
-      setFormMsg("Master agent created.");
-    } catch (err) {
-      setFormError(extractError(err));
-    }
+  function showSuccess(message: string) {
+    if (successTimer.current) clearTimeout(successTimer.current);
+    setSuccessMsg(message);
+    successTimer.current = setTimeout(() => {
+      setSuccessMsg(null);
+      successTimer.current = null;
+    }, 3000);
   }
 
-  async function onToggle(id: number, isActive: boolean) {
-    setFormError(null);
-    try {
-      if (isActive) {
-        await deactivate(id).unwrap();
-      } else {
-        await activate(id).unwrap();
+  const onEdit = useCallback((agent: MasterAgentItem) => {
+    setEditTarget(agent);
+    setFormMode("edit");
+  }, []);
+
+  const onToggle = useCallback(
+    async (id: number, isActive: boolean) => {
+      setActionError(null);
+      setSuccessMsg(null);
+      setBusyId(id);
+      const nextActive = !isActive;
+      const hide =
+        (statusFilter === "Active" && !nextActive) ||
+        (statusFilter === "Blocked" && nextActive);
+      setRows((prev) => {
+        if (hide) return prev.filter((a) => a.id !== id);
+        return prev.map((a) =>
+          a.id === id ? { ...a, isActive: nextActive } : a,
+        );
+      });
+      try {
+        if (isActive) await deactivate(id).unwrap();
+        else await activate(id).unwrap();
+      } catch (err) {
+        setActionError(extractApiError(err));
+        void refetch();
+        setPage(1);
+      } finally {
+        setBusyId(null);
       }
-    } catch (err) {
-      setFormError(extractError(err));
+    },
+    [activate, deactivate, refetch, setRows, statusFilter],
+  );
+
+  async function onFormSubmit(values: AgentFormValues) {
+    setActionError(null);
+    setSuccessMsg(null);
+    if (formMode === "create") {
+      await createMaster({
+        username: values.username!,
+        displayName: values.displayName,
+        phone: values.phone,
+        password: values.password!,
+      }).unwrap();
+      showSuccess("Master agent created.");
+      setPage(1);
+      void refetch();
+      return;
+    }
+    if (formMode === "edit" && editTarget) {
+      const updated = await updateMaster({
+        id: editTarget.id,
+        body: {
+          displayName: values.displayName,
+          phone: values.phone,
+          password: values.password,
+        },
+      }).unwrap();
+      setRows((prev) =>
+        prev.map((a) =>
+          a.id === editTarget.id
+            ? {
+                ...a,
+                displayName: updated.displayName ?? values.displayName,
+                phone: updated.phone ?? values.phone,
+              }
+            : a,
+        ),
+      );
+      showSuccess("Master agent updated.");
     }
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-[family-name:var(--font-cinzel)] text-[1.5rem] font-semibold tracking-[0.14em] text-[#e8c547]">
-            MASTER AGENTS
-          </h2>
-          <p className="mt-1 text-sm text-[#9a9280]">
-            Create tops of agent trees · they create Sub-Agents & Players
-            {isFetching ? " · refreshing…" : ""}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="rounded-md border border-[#d4af37]/35 px-3 py-2 text-[0.7rem] font-semibold tracking-[0.1em] text-[#e8c547]"
-        >
-          REFRESH
-        </button>
+      <div>
+        <h2 className="font-[family-name:var(--font-cinzel)] text-[1.75rem] font-semibold tracking-[0.14em] text-[#e8c547]">
+          MASTER AGENTS
+        </h2>
+        <div className="mt-2 h-px max-w-[140px] bg-gradient-to-r from-[#d4af37] via-[#d4af37]/70 to-transparent" />
+        <p className="mt-2 text-sm text-[#9a9280]">
+          Master agents create players and handle deposit / withdraw
+          {typeof data?.total === "number" ? ` · ${data.total} total` : ""}
+          {isFetching ? " · refreshing…" : ""}
+        </p>
       </div>
 
-      <form
-        onSubmit={onCreate}
-        className="grid gap-3 rounded-xl border border-[#d4af37]/35 bg-[#0c0c0c] p-4 sm:grid-cols-4"
-      >
-        <input
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          className="rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2 text-sm text-[#f5efe0]"
-          required
-          minLength={3}
-        />
-        <input
-          placeholder="Display name"
-          value={displayName}
-          onChange={(e) => setDisplayName(e.target.value)}
-          className="rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2 text-sm text-[#f5efe0]"
-          required
-          minLength={3}
-        />
-        <input
-          placeholder="Password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2 text-sm text-[#f5efe0]"
-          required
-          minLength={6}
-        />
-        <button
-          type="submit"
-          disabled={creating}
-          className="rounded-md bg-[linear-gradient(180deg,#e0c56a_0%,#d4af37_55%,#b8922a_100%)] px-3 py-2 text-sm font-extrabold tracking-[0.1em] text-[#1a1205] disabled:opacity-50"
-        >
-          {creating ? "…" : "CREATE MASTER"}
-        </button>
-      </form>
-
-      {formError ? (
-        <p className="text-sm text-[#ff8f8f]">{formError}</p>
-      ) : null}
-      {formMsg ? <p className="text-sm text-[#7dffa3]">{formMsg}</p> : null}
-      {isError ? (
-        <p className="text-sm text-[#ff8f8f]">{extractError(error)}</p>
-      ) : null}
-
-      <DataTable
-        columns={columns}
-        rows={agents.rows}
-        rowKey={(row) => row.id}
-        loading={isFetching && !data}
-        loadingText="Loading agents…"
-        emptyText="No master agents yet."
-        page={agents.page}
-        limit={agents.limit}
-        total={agents.total}
-        onPageChange={agents.setPage}
-        onLimitChange={agents.setLimit}
+      <AgentsToolbar
+        query={query}
+        onQueryChange={setQuery}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+        onCreate={() => {
+          setEditTarget(null);
+          setFormMode("create");
+        }}
       />
+
+      {successMsg ? (
+        <p className="rounded-lg border border-[#2ecc71]/40 bg-[rgba(22,90,50,0.25)] px-3 py-2 text-sm text-[#7dffa3]">
+          {successMsg}
+        </p>
+      ) : null}
+
+      {actionError ? (
+        <p className="rounded-lg border border-[#e74c3c]/40 bg-[rgba(120,30,30,0.25)] px-3 py-2 text-sm text-[#ff8f8f]">
+          {actionError}
+        </p>
+      ) : null}
+
+      {isError && agents.length === 0 ? (
+        <div className="rounded-xl border border-[#e74c3c]/40 bg-[rgba(120,30,30,0.2)] px-4 py-6 text-center">
+          <p className="text-sm text-[#ff8f8f]">
+            {extractApiError(error, "Could not load agents.")}
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="mt-3 rounded-md border border-[#d4af37]/50 px-3 py-1.5 text-xs font-semibold text-[#e8c547]"
+          >
+            Retry
+          </button>
+        </div>
+      ) : (
+        <AgentsTable
+          agents={agents}
+          loading={isLoading && agents.length === 0}
+          loadingMore={isFetching && page > 1}
+          busyId={busyId}
+          page={page}
+          limit={limit}
+          total={total}
+          hasMore={hasMore}
+          onPageChange={setPage}
+          onLimitChange={(next) => {
+            setLimit(next);
+            setPage(1);
+          }}
+          onLoadMore={loadMore}
+          onEdit={onEdit}
+          onToggleActive={onToggle}
+        />
+      )}
+
+      {formMode ? (
+        <AgentFormModal
+          key={`${formMode}-${editTarget?.id ?? "new"}`}
+          mode={formMode}
+          agent={editTarget}
+          busy={creating || updating}
+          onClose={() => {
+            setFormMode(null);
+            setEditTarget(null);
+          }}
+          onSubmit={onFormSubmit}
+        />
+      ) : null}
     </div>
   );
-}
-
-function extractError(err: unknown): string {
-  if (err && typeof err === "object" && "data" in err) {
-    const data = (err as { data?: { message?: unknown } }).data;
-    const message = data?.message;
-    if (Array.isArray(message)) return message.join(", ");
-    if (typeof message === "string") return message;
-  }
-  if (err && typeof err === "object" && "message" in err) {
-    const msg = (err as { message?: unknown }).message;
-    if (typeof msg === "string") return msg;
-  }
-  return "Request failed";
 }

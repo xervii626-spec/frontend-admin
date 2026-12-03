@@ -1,32 +1,59 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { DataTable, useClientPage, type DataColumn } from "@/components/table/DataTable";
+import { useMemo, useState } from "react";
+import { DataTable, type DataColumn } from "@/components/table/DataTable";
+import {
+  AnnouncementFormModal,
+  type AnnouncementFormValues,
+} from "@/components/announcements/AnnouncementFormModal";
+import { useServerInfiniteList } from "@/hooks/useServerInfiniteList";
+import { extractApiError } from "@/lib/extractApiError";
 import {
   useCreateAdminAnnouncementMutation,
   useGetAdminAnnouncementsQuery,
   type AdminAnnouncementItem,
+  type AnnouncementAudience,
 } from "@/store/api/announcementsApi";
 
+type AudienceFilter = "any" | AnnouncementAudience;
+
+const FILTERS: { id: AudienceFilter; label: string }[] = [
+  { id: "any", label: "ALL" },
+  { id: "all", label: "TO ALL PLAYERS" },
+  { id: "master", label: "MASTER" },
+  { id: "sub", label: "SUB" },
+];
+
 export default function AnnouncementsPage() {
-  const { data, isLoading, refetch } = useGetAdminAnnouncementsQuery();
+  const [audienceFilter, setAudienceFilter] = useState<AudienceFilter>("any");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [openCreate, setOpenCreate] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const filterKey = `${audienceFilter}|${limit}`;
+  const { data, isLoading, isFetching, isError, error: listError, refetch } =
+    useGetAdminAnnouncementsQuery({
+      audienceType: audienceFilter,
+      page,
+      limit,
+    });
   const [createAnnouncement, { isLoading: creating }] =
     useCreateAdminAnnouncementMutation();
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
-  const announcements = useClientPage(data?.items ?? []);
+  const pageItems = useMemo(() => data?.items ?? [], [data]);
+  const { rows: announcements, total, hasMore, loadMore } =
+    useServerInfiniteList({
+      pageItems,
+      total: data?.total,
+      page,
+      setPage,
+      filterKey,
+      isFetching,
+    });
 
   const columns: DataColumn<AdminAnnouncementItem>[] = [
-    {
-      key: "id",
-      header: "ID",
-      render: (row) => (
-        <span className="text-sm tabular-nums text-[#c4b48a]">#{row.id}</span>
-      ),
-    },
     {
       key: "name",
       header: "NAME",
@@ -40,6 +67,20 @@ export default function AnnouncementsPage() {
             <p className="mt-1 text-[0.72rem] text-[#ff8f8f]">{row.lastError}</p>
           ) : null}
         </>
+      ),
+    },
+    {
+      key: "audienceType",
+      header: "AUDIENCE",
+      render: (row) => (
+        <div className="text-sm text-[#e8e0d0]">
+          <p>{audienceLabel(row.audienceType)}</p>
+          {row.targetAgentName ? (
+            <p className="mt-0.5 text-[0.72rem] text-[#8a8070]">
+              {row.targetAgentName}
+            </p>
+          ) : null}
+        </div>
       ),
     },
     {
@@ -68,20 +109,17 @@ export default function AnnouncementsPage() {
     },
   ];
 
-  async function onCreate(e: FormEvent) {
-    e.preventDefault();
+  async function onCreate(values: AnnouncementFormValues) {
     setError(null);
     setMsg(null);
     try {
-      await createAnnouncement({
-        name: name.trim(),
-        description: description.trim(),
-      }).unwrap();
-      setName("");
-      setDescription("");
-      setMsg("Announcement queued — batch worker is delivering to all players.");
+      await createAnnouncement(values).unwrap();
+      setMsg("Announcement queued for delivery.");
+      setPage(1);
+      void refetch();
     } catch (err) {
-      setError(extractError(err));
+      setError(extractApiError(err, "Could not create announcement."));
+      throw err;
     }
   }
 
@@ -93,71 +131,106 @@ export default function AnnouncementsPage() {
             ANNOUNCEMENTS
           </h2>
           <p className="mt-1 text-sm text-[#9a9280]">
-            Broadcast name + description to all players via batch job
-            {isLoading ? " · loading…" : ""}
+            Broadcast to all players, a master tree, or a sub agent
+            {typeof data?.total === "number" ? ` · ${data.total} total` : ""}
+            {isFetching ? " · refreshing…" : ""}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="rounded-md border border-[#d4af37]/35 px-3 py-2 text-[0.7rem] font-semibold tracking-[0.1em] text-[#e8c547]"
-        >
-          REFRESH
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setPage(1);
+              void refetch();
+            }}
+            className="rounded-md border border-[#d4af37]/35 px-3 py-2 text-[0.7rem] font-semibold tracking-[0.1em] text-[#e8c547]"
+          >
+            REFRESH
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setOpenCreate(true);
+            }}
+            className="rounded-md bg-[linear-gradient(180deg,#e0c56a_0%,#d4af37_55%,#b8922a_100%)] px-3 py-2 text-[0.7rem] font-extrabold tracking-[0.1em] text-[#1a1205]"
+          >
+            CREATE
+          </button>
+        </div>
       </div>
 
-      <form
-        onSubmit={onCreate}
-        className="grid gap-3 rounded-xl border border-[#d4af37]/35 bg-[#0c0c0c] p-4 sm:grid-cols-2"
-      >
-        <input
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2 text-sm text-[#f5efe0]"
-          required
-          minLength={2}
-          maxLength={120}
-        />
-        <button
-          type="submit"
-          disabled={creating}
-          className="rounded-md bg-[linear-gradient(180deg,#e0c56a_0%,#d4af37_55%,#b8922a_100%)] px-4 py-2 text-sm font-extrabold tracking-[0.12em] text-[#1a1205] disabled:opacity-50 sm:justify-self-end"
-        >
-          {creating ? "SENDING…" : "SEND TO ALL"}
-        </button>
-        <textarea
-          placeholder="Description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          className="min-h-[96px] rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2 text-sm text-[#f5efe0] sm:col-span-2"
-          required
-          minLength={2}
-          maxLength={1000}
-        />
-        {error ? (
-          <p className="text-sm text-[#ff8f8f] sm:col-span-2">{error}</p>
-        ) : null}
-        {msg ? (
-          <p className="text-sm text-[#7dffa3] sm:col-span-2">{msg}</p>
-        ) : null}
-      </form>
+      <div className="flex flex-wrap gap-2">
+        {FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            onClick={() => setAudienceFilter(f.id)}
+            className={`rounded-lg px-3 py-2 text-[0.7rem] font-semibold tracking-[0.12em] ${
+              audienceFilter === f.id
+                ? "bg-[#d4af37] text-[#1a1205]"
+                : "border border-[#2a2418] text-[#c4b48a] hover:text-[#e8c547]"
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
 
-      <DataTable
-        columns={columns}
-        rows={announcements.rows}
-        rowKey={(row) => row.id}
-        loading={isLoading && !data}
-        loadingText="Loading announcements…"
-        emptyText="No announcements yet."
-        page={announcements.page}
-        limit={announcements.limit}
-        total={announcements.total}
-        onPageChange={announcements.setPage}
-        onLimitChange={announcements.setLimit}
-      />
+      {error ? <p className="text-sm text-[#ff8f8f]">{error}</p> : null}
+      {msg ? <p className="text-sm text-[#7dffa3]">{msg}</p> : null}
+
+      {isError && announcements.length === 0 ? (
+        <div className="rounded-xl border border-[#e74c3c]/40 bg-[rgba(120,30,30,0.2)] px-4 py-6 text-center">
+          <p className="text-sm text-[#ff8f8f]">
+            {extractApiError(listError, "Could not load announcements.")}
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="mt-3 rounded-md border border-[#d4af37]/50 px-3 py-1.5 text-xs font-semibold text-[#e8c547]"
+          >
+            Retry
+          </button>
+        </div>
+      ) : (
+        <DataTable
+          columns={columns}
+          rows={announcements}
+          rowKey={(row) => row.id}
+          loading={isLoading && announcements.length === 0}
+          loadingMore={isFetching && page > 1}
+          loadingText="Loading announcements…"
+          emptyText="No announcements yet."
+          page={page}
+          limit={limit}
+          total={total}
+          onPageChange={setPage}
+          onLimitChange={(next) => {
+            setLimit(next);
+            setPage(1);
+          }}
+          infinite
+          hasMore={hasMore}
+          onLoadMore={loadMore}
+        />
+      )}
+
+      {openCreate ? (
+        <AnnouncementFormModal
+          busy={creating}
+          onClose={() => setOpenCreate(false)}
+          onSubmit={onCreate}
+        />
+      ) : null}
     </div>
   );
+}
+
+function audienceLabel(type: string) {
+  if (type === "master") return "Master tree";
+  if (type === "sub") return "Sub agent";
+  return "All players";
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -176,14 +249,4 @@ function StatusBadge({ status }: { status: string }) {
       {status}
     </span>
   );
-}
-
-function extractError(err: unknown): string {
-  if (err && typeof err === "object" && "data" in err) {
-    const msg = (err as { data?: { message?: string | string[] } }).data
-      ?.message;
-    if (Array.isArray(msg)) return msg.join(", ");
-    if (typeof msg === "string") return msg;
-  }
-  return "Could not send announcement";
 }

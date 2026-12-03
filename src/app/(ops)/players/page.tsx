@@ -15,6 +15,8 @@ import {
   mapAdminPlayerToRow,
   type PlayerRow,
 } from "@/components/players/players-data";
+import { useServerInfiniteList } from "@/hooks/useServerInfiniteList";
+import { extractApiError } from "@/lib/extractApiError";
 import {
   removePlayerFromCache,
   replacePlayerInCache,
@@ -45,11 +47,11 @@ export default function PlayersPage() {
   const [adjustTarget, setAdjustTarget] = useState<PlayerRow | null>(null);
   const [formMode, setFormMode] = useState<"create" | "edit" | null>(null);
   const [editTarget, setEditTarget] = useState<PlayerRow | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
       setDebouncedQuery(query.trim());
-      setPage(1);
     }, 300);
     return () => window.clearTimeout(id);
   }, [query]);
@@ -61,6 +63,8 @@ export default function PlayersPage() {
         ? ("false" as const)
         : undefined;
 
+  const filterKey = `${debouncedQuery}|${statusFilter}|${masterAgentId ?? ""}|${limit}`;
+
   const listArgs = {
     search: debouncedQuery || undefined,
     blocked: blockedParam,
@@ -68,11 +72,10 @@ export default function PlayersPage() {
     page,
     limit,
   };
-  const { data, isFetching, isError, error, refetch } = useGetAdminPlayersQuery(
-    listArgs,
-    { refetchOnMountOrArgChange: true },
-  );
-  const { data: agentsData, isLoading: agentsLoading } = useGetMasterAgentsQuery();
+  const { data, isFetching, isLoading, isError, error, refetch } =
+    useGetAdminPlayersQuery(listArgs, { refetchOnMountOrArgChange: true });
+  const { data: agentsData, isLoading: agentsLoading } =
+    useGetMasterAgentsQuery();
   const { data: rateData } = useGetAdminRateQuery();
   const mmkPerUsd = Number(rateData?.mmkPerUsd || 4500);
 
@@ -83,15 +86,21 @@ export default function PlayersPage() {
   const [createPlayer, { isLoading: creating }] = useCreatePlayerMutation();
   const [updatePlayer, { isLoading: updating }] = useUpdatePlayerMutation();
   const [deletePlayer] = useDeletePlayerMutation();
-  const [actionError, setActionError] = useState<string | null>(null);
 
-  // While filter/search is fetching, clear rows so cached previous filter
-  // does not stay on screen.
-  const players = useMemo(
-    () => (isFetching ? [] : (data?.items ?? []).map(mapAdminPlayerToRow)),
-    [data, isFetching],
+  const pageItems = useMemo(
+    () => (data?.items ?? []).map(mapAdminPlayerToRow),
+    [data],
   );
-  const total = data?.total ?? 0;
+
+  const { rows: players, total, hasMore, loadMore, setRows } =
+    useServerInfiniteList({
+      pageItems,
+      total: data?.total,
+      page,
+      setPage,
+      filterKey,
+      isFetching,
+    });
 
   const onToggleBlock = useCallback(
     async (id: number, currentlyBlocked: boolean) => {
@@ -104,6 +113,21 @@ export default function PlayersPage() {
         id,
         nextBlocked,
       );
+      setRows((prev) => {
+        const hide =
+          (statusFilter === "Active" && nextBlocked) ||
+          (statusFilter === "Blocked" && !nextBlocked);
+        if (hide) return prev.filter((p) => p.id !== id);
+        return prev.map((p) =>
+          p.id === id
+            ? {
+                ...p,
+                isBlocked: nextBlocked,
+                status: nextBlocked ? ("Blocked" as const) : ("Active" as const),
+              }
+            : p,
+        );
+      });
       try {
         if (currentlyBlocked) {
           await unblockPlayer({ id }).unwrap();
@@ -112,12 +136,22 @@ export default function PlayersPage() {
         }
       } catch (err) {
         patches.forEach((patch) => patch.undo());
-        setActionError(extractError(err));
+        setActionError(extractApiError(err, "Could not update player."));
+        void refetch();
+        setPage(1);
       } finally {
         setBusyId(null);
       }
     },
-    [blockPlayer, dispatch, store, unblockPlayer],
+    [
+      blockPlayer,
+      dispatch,
+      refetch,
+      setRows,
+      statusFilter,
+      store,
+      unblockPlayer,
+    ],
   );
 
   const onAdjust = useCallback((player: PlayerRow) => {
@@ -136,18 +170,31 @@ export default function PlayersPage() {
   }) {
     if (!adjustTarget) return;
     setActionError(null);
-    const result = await adjustBalance({
-      id: adjustTarget.id,
-      direction: input.direction,
-      amount: input.amount,
-      note: input.note,
-    }).unwrap();
-    setPlayerBalanceInCache(
-      dispatch,
-      store.getState(),
-      adjustTarget.id,
-      result.balance,
-    );
+    try {
+      const result = await adjustBalance({
+        id: adjustTarget.id,
+        direction: input.direction,
+        amount: input.amount,
+        note: input.note,
+      }).unwrap();
+      setPlayerBalanceInCache(
+        dispatch,
+        store.getState(),
+        adjustTarget.id,
+        result.balance,
+      );
+      const nextUsd = Number(result.balance.realBalance);
+      setRows((prev) =>
+        prev.map((p) =>
+          p.id === adjustTarget.id
+            ? { ...p, balanceUsd: Number.isFinite(nextUsd) ? nextUsd : p.balanceUsd }
+            : p,
+        ),
+      );
+    } catch (err) {
+      setActionError(extractApiError(err, "Adjust balance failed."));
+      throw err;
+    }
   }
 
   async function onFormSubmit(values: PlayerFormValues) {
@@ -159,6 +206,8 @@ export default function PlayersPage() {
         password: values.password!,
         country: values.country,
       }).unwrap();
+      setPage(1);
+      void refetch();
       return;
     }
     if (formMode === "edit" && editTarget) {
@@ -171,6 +220,10 @@ export default function PlayersPage() {
         },
       }).unwrap();
       replacePlayerInCache(dispatch, store.getState(), updated);
+      const mapped = mapAdminPlayerToRow(updated);
+      setRows((prev) =>
+        prev.map((p) => (p.id === mapped.id ? mapped : p)),
+      );
     }
   }
 
@@ -182,17 +235,24 @@ export default function PlayersPage() {
       if (!ok) return;
       setActionError(null);
       setBusyId(player.id);
-      const patches = removePlayerFromCache(dispatch, store.getState(), player.id);
+      const patches = removePlayerFromCache(
+        dispatch,
+        store.getState(),
+        player.id,
+      );
+      setRows((prev) => prev.filter((p) => p.id !== player.id));
       try {
         await deletePlayer({ id: player.id }).unwrap();
       } catch (err) {
         patches.forEach((patch) => patch.undo());
-        setActionError(extractError(err));
+        setActionError(extractApiError(err, "Could not delete player."));
+        void refetch();
+        setPage(1);
       } finally {
         setBusyId(null);
       }
     },
-    [deletePlayer, dispatch, store],
+    [deletePlayer, dispatch, refetch, setRows, store],
   );
 
   return (
@@ -213,16 +273,10 @@ export default function PlayersPage() {
         query={query}
         onQueryChange={setQuery}
         statusFilter={statusFilter}
-        onStatusFilterChange={(next) => {
-          setStatusFilter(next);
-          setPage(1);
-        }}
+        onStatusFilterChange={setStatusFilter}
         masterAgents={agentsData?.items ?? []}
         masterAgentId={masterAgentId}
-        onMasterAgentChange={(next) => {
-          setMasterAgentId(next);
-          setPage(1);
-        }}
+        onMasterAgentChange={setMasterAgentId}
         agentsLoading={agentsLoading}
         onCreate={() => {
           setEditTarget(null);
@@ -236,9 +290,11 @@ export default function PlayersPage() {
         </p>
       ) : null}
 
-      {isError ? (
+      {isError && players.length === 0 ? (
         <div className="rounded-xl border border-[#e74c3c]/40 bg-[rgba(120,30,30,0.2)] px-4 py-6 text-center">
-          <p className="text-sm text-[#ff8f8f]">{extractError(error)}</p>
+          <p className="text-sm text-[#ff8f8f]">
+            {extractApiError(error, "Could not load players.")}
+          </p>
           <button
             type="button"
             onClick={() => refetch()}
@@ -251,16 +307,19 @@ export default function PlayersPage() {
         <PlayersTable
           players={players}
           mmkPerUsd={mmkPerUsd}
-          loading={isFetching}
+          loading={isLoading && players.length === 0}
+          loadingMore={isFetching && page > 1}
           busyId={busyId}
           page={page}
           limit={limit}
           total={total}
+          hasMore={hasMore}
           onPageChange={setPage}
           onLimitChange={(next) => {
             setLimit(next);
             setPage(1);
           }}
+          onLoadMore={loadMore}
           onToggleBlock={onToggleBlock}
           onAdjust={onAdjust}
           onEdit={onEdit}
@@ -293,21 +352,4 @@ export default function PlayersPage() {
       ) : null}
     </div>
   );
-}
-
-function extractError(err: unknown): string {
-  if (err && typeof err === "object" && "data" in err) {
-    const data = (err as { data?: { message?: unknown } }).data;
-    const message = data?.message;
-    if (Array.isArray(message)) return message.join(", ");
-    if (typeof message === "string" && message.trim()) return message;
-  }
-  if (err && typeof err === "object" && "status" in err) {
-    const status = (err as { status?: number | string }).status;
-    if (status === 401) return "Admin session expired. Please log in again.";
-    if (status === "FETCH_ERROR") {
-      return "Cannot reach API. Is the backend running?";
-    }
-  }
-  return "Could not load players.";
 }

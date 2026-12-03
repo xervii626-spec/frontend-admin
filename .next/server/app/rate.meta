@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(ops)/layout,_N_T_/(ops)/rate/layout,_N_T_/(ops)/rate/page,_N_T_/rate"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/79467a01f075ed6cd157aa1230bce05392396a70bbbe3c0b24465941f70f0ebc/$/rate",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(ops)/rate/page"
+    },
+    "isFallback": false
+  }
+}

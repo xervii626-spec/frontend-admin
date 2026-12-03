@@ -12,6 +12,8 @@ export type PlayerRow = {
   status: PlayerStatus;
   initials: string;
   isBlocked: boolean;
+  masterAgentName: string | null;
+  subAgentName: string | null;
 };
 
 export function mapAdminPlayerToRow(p: AdminPlayerItem): PlayerRow {
@@ -31,6 +33,8 @@ export function mapAdminPlayerToRow(p: AdminPlayerItem): PlayerRow {
     status: p.isBlocked ? "Blocked" : "Active",
     initials,
     isBlocked: p.isBlocked,
+    masterAgentName: p.masterAgentName ?? null,
+    subAgentName: p.subAgentName ?? null,
   };
 }
 

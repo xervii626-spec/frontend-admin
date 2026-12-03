@@ -15,6 +15,11 @@ type Props = {
   }) => Promise<void>;
 };
 
+/**
+ * MMK-only adjust form. The operator types a signed MMK amount
+ * (+ adds, − removes); conversion to the internal USD balance
+ * happens here so the rest of the panel never deals in USD.
+ */
 export function AdjustBalanceModal({
   player,
   mmkPerUsd = 4500,
@@ -22,22 +27,42 @@ export function AdjustBalanceModal({
   onClose,
   onSubmit,
 }: Props) {
-  const [direction, setDirection] = useState<"credit" | "debit">("credit");
-  const [amount, setAmount] = useState("10");
+  const [amountMmk, setAmountMmk] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const currentMmkExact = player.balanceUsd * mmkPerUsd;
+  const currentMmk = Math.round(currentMmkExact);
+  const parsed = /^-?\d+$/.test(amountMmk) ? Number(amountMmk) : NaN;
+  const isValidAmount = Number.isFinite(parsed) && parsed !== 0;
+  const exceedsBalance =
+    isValidAmount && parsed < 0 && Math.abs(parsed) > currentMmkExact;
+  const newBalanceMmk = isValidAmount ? currentMmk + parsed : null;
+
+  const fmt = (n: number) =>
+    n.toLocaleString("en-US", { maximumFractionDigits: 0 });
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!/^\d+(\.\d{1,4})?$/.test(amount) || Number(amount) <= 0) {
-      setError("Enter a valid USD amount (max 4 decimals).");
+    if (!isValidAmount) {
+      setError("Enter an MMK amount (use − for removing funds).");
+      return;
+    }
+    if (exceedsBalance) {
+      setError("Remove amount is more than the current balance.");
+      return;
+    }
+    // Convert MMK → internal USD (max 4 decimals, as the API expects)
+    const amountUsd = (Math.abs(parsed) / mmkPerUsd).toFixed(4);
+    if (Number(amountUsd) <= 0) {
+      setError("Amount is too small.");
       return;
     }
     try {
       await onSubmit({
-        direction,
-        amount,
+        direction: parsed > 0 ? "credit" : "debit",
+        amount: amountUsd,
         note: note.trim() || undefined,
       });
       onClose();
@@ -63,11 +88,10 @@ export function AdjustBalanceModal({
               ADJUST BALANCE
             </h3>
             <p className="mt-1 text-sm text-[#9a9280]">
-              {player.username} · ${player.balanceUsd.toFixed(2)} USD ·{" "}
-              {(player.balanceUsd * mmkPerUsd).toLocaleString("en-US", {
-                maximumFractionDigits: 0,
-              })}{" "}
-              MMK
+              {player.username} · Current:{" "}
+              <span className="font-semibold text-[#e8c547]">
+                {fmt(currentMmk)} MMK
+              </span>
             </p>
           </div>
           <button
@@ -81,45 +105,42 @@ export function AdjustBalanceModal({
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-          <div className="flex gap-2">
-            {(["credit", "debit"] as const).map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDirection(d)}
-                className={`flex-1 rounded-md border px-3 py-2 text-sm font-semibold capitalize ${
-                  direction === d
-                    ? d === "credit"
-                      ? "border-[#2ecc71]/55 bg-[rgba(22,90,50,0.35)] text-[#7dffa3]"
-                      : "border-[#e74c3c]/55 bg-[rgba(120,30,30,0.35)] text-[#ff8f8f]"
-                    : "border-[#3a3220] text-[#c5bba3]"
-                }`}
-              >
-                {d}
-              </button>
-            ))}
-          </div>
-
           <label className="block">
             <span className="mb-1 block text-[0.7rem] font-semibold tracking-[0.12em] text-[#d4af37]">
-              AMOUNT (USD)
+              ADJUST AMOUNT (MMK)
             </span>
             <input
-              value={amount}
-              onChange={(e) =>
-                setAmount(e.target.value.replace(/[^\d.]/g, ""))
-              }
-              inputMode="decimal"
-              className="w-full rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2.5 text-sm text-[#f5efe0]"
+              value={amountMmk}
+              onChange={(e) => {
+                const v = e.target.value.replace(/[^\d-]/g, "");
+                // Keep a single optional leading minus
+                const cleaned = v.startsWith("-")
+                  ? "-" + v.slice(1).replace(/-/g, "")
+                  : v.replace(/-/g, "");
+                setAmountMmk(cleaned);
+              }}
+              inputMode="text"
+              placeholder="e.g. 50000 or -20000"
+              className="w-full rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2.5 text-sm text-[#f5efe0] placeholder:text-[#6b6560]"
               disabled={busy}
             />
-            {/^\d+(\.\d{1,4})?$/.test(amount) && Number(amount) > 0 ? (
-              <p className="mt-1.5 text-[0.75rem] text-[#e8c547]">
-                ≈{" "}
-                {(Number(amount) * mmkPerUsd).toLocaleString("en-US", {
-                  maximumFractionDigits: 0,
-                })}{" "}
-                MMK
+            <p className="mt-1.5 text-[0.75rem] text-[#9a9280]">
+              Positive adds funds · negative removes funds
+            </p>
+            {isValidAmount && newBalanceMmk !== null ? (
+              <p
+                className={`mt-1.5 text-[0.8rem] font-semibold ${
+                  exceedsBalance
+                    ? "text-[#ff8f8f]"
+                    : parsed > 0
+                      ? "text-[#7dffa3]"
+                      : "text-[#ff8f8f]"
+                }`}
+              >
+                {parsed > 0 ? "+" : "−"}
+                {fmt(Math.abs(parsed))} MMK → New balance ≈{" "}
+                {fmt(newBalanceMmk)} MMK
+                {exceedsBalance ? " (exceeds balance)" : ""}
               </p>
             ) : null}
           </label>
@@ -157,7 +178,7 @@ export function AdjustBalanceModal({
               disabled={busy}
               className="flex-1 rounded-md bg-[linear-gradient(180deg,#e0c56a_0%,#d4af37_55%,#b8922a_100%)] px-3 py-2.5 text-sm font-extrabold tracking-[0.1em] text-[#1a1205] disabled:opacity-60"
             >
-              {busy ? "SAVING…" : "CONFIRM"}
+              {busy ? "SAVING…" : "ADJUST BALANCE"}
             </button>
           </div>
         </form>

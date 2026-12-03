@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { PaymentsClock } from "@/components/layout/LocalClock";
 import { PaymentsTable } from "@/components/payments/PaymentsTable";
 import { mapAdminPaymentToRow } from "@/components/payments/payments-data";
+import { useServerInfiniteList } from "@/hooks/useServerInfiniteList";
+import { extractApiError } from "@/lib/extractApiError";
 import { setPlayerBalanceInCache } from "@/store/api/playersApi";
 import {
   applyPaymentStatusInCache,
@@ -14,21 +15,25 @@ import {
 } from "@/store/api/paymentsApi";
 import { useAppDispatch, useAppStore } from "@/store/hooks";
 
-type StatusTab = "pending" | "approved" | "all";
+type StatusTab = "all" | "pending" | "approved";
 
 export default function PaymentsPage() {
   const dispatch = useAppDispatch();
   const store = useAppStore();
-  const [statusTab, setStatusTab] = useState<StatusTab>("pending");
+  const [statusTab, setStatusTab] = useState<StatusTab>("all");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [actionId, setActionId] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const { data: rateData, isLoading: rateLoading } = useGetAdminRateQuery();
+  const filterKey = `${statusTab}|${limit}`;
   const {
     data: paymentsData,
     isFetching: paymentsFetching,
+    isLoading: paymentsLoading,
+    isError,
+    error,
     refetch,
   } = useGetAdminPaymentsQuery({
     status: statusTab === "all" ? undefined : statusTab,
@@ -39,10 +44,20 @@ export default function PaymentsPage() {
   const [approvePayment] = useApprovePaymentMutation();
   const [rejectPayment] = useRejectPaymentMutation();
 
-  const payments = useMemo(
+  const pageItems = useMemo(
     () => (paymentsData?.items ?? []).map(mapAdminPaymentToRow),
     [paymentsData],
   );
+
+  const { rows: payments, total, hasMore, loadMore, setRows } =
+    useServerInfiniteList({
+      pageItems,
+      total: paymentsData?.total,
+      page,
+      setPage,
+      filterKey,
+      isFetching: paymentsFetching,
+    });
 
   const rate = Number(rateData?.mmkPerUsd ?? 0);
 
@@ -56,6 +71,13 @@ export default function PaymentsPage() {
         id,
         "approved",
       );
+      if (statusTab === "pending") {
+        setRows((prev) => prev.filter((p) => p.id !== id));
+      } else {
+        setRows((prev) =>
+          prev.map((p) => (p.id === id ? { ...p, status: "approved" } : p)),
+        );
+      }
       try {
         const result = await approvePayment({ id }).unwrap();
         applyPaymentStatusInCache(
@@ -76,11 +98,13 @@ export default function PaymentsPage() {
       } catch (err) {
         patches.forEach((patch) => patch.undo());
         setActionError(extractApiError(err, "Approve failed."));
+        void refetch();
+        setPage(1);
       } finally {
         setActionId(null);
       }
     },
-    [approvePayment, dispatch, store],
+    [approvePayment, dispatch, refetch, setRows, statusTab, store],
   );
 
   const onReject = useCallback(
@@ -93,6 +117,13 @@ export default function PaymentsPage() {
         id,
         "rejected",
       );
+      if (statusTab === "pending" || statusTab === "approved") {
+        setRows((prev) => prev.filter((p) => p.id !== id));
+      } else {
+        setRows((prev) =>
+          prev.map((p) => (p.id === id ? { ...p, status: "rejected" } : p)),
+        );
+      }
       try {
         const payment = await rejectPayment({ id }).unwrap();
         applyPaymentStatusInCache(
@@ -105,11 +136,13 @@ export default function PaymentsPage() {
       } catch (err) {
         patches.forEach((patch) => patch.undo());
         setActionError(extractApiError(err, "Reject failed."));
+        void refetch();
+        setPage(1);
       } finally {
         setActionId(null);
       }
     },
-    [dispatch, rejectPayment, store],
+    [dispatch, refetch, rejectPayment, setRows, statusTab, store],
   );
 
   return (
@@ -126,34 +159,30 @@ export default function PaymentsPage() {
           </div>
           <p className="text-[0.72rem] font-semibold tracking-[0.2em] text-[#8a8070]">
             DEPOSIT &amp; CASHOUT REQUESTS
+            {typeof paymentsData?.total === "number"
+              ? ` · ${paymentsData.total} total`
+              : ""}
           </p>
         </div>
 
-        <div className="flex flex-col items-start gap-2 sm:items-end">
-          <PaymentsClock />
-          <span className="inline-flex items-center rounded-full border border-[#d4af37]/50 bg-[rgba(120,90,20,0.25)] px-3 py-1.5 text-[0.72rem] font-semibold tracking-wide text-[#e8c547]">
-            1 USD ={" "}
-            {rateLoading ? "…" : (rate || 0).toLocaleString("en-US")}{" "}
-            MMK
-          </span>
-        </div>
+        <span className="inline-flex items-center rounded-full border border-[#d4af37]/50 bg-[rgba(120,90,20,0.25)] px-3 py-1.5 text-[0.72rem] font-semibold tracking-wide text-[#e8c547]">
+          1 USD ={" "}
+          {rateLoading ? "…" : (rate || 0).toLocaleString("en-US")} MMK
+        </span>
       </div>
 
       <div className="flex flex-wrap gap-2">
         {(
           [
+            ["all", "All"],
             ["pending", "Pending"],
             ["approved", "Approved"],
-            ["all", "All"],
           ] as const
         ).map(([key, label]) => (
           <button
             key={key}
             type="button"
-            onClick={() => {
-              setStatusTab(key);
-              setPage(1);
-            }}
+            onClick={() => setStatusTab(key)}
             className={`rounded-full border px-3.5 py-1.5 text-[0.72rem] font-semibold tracking-[0.12em] transition ${
               statusTab === key
                 ? "border-[#d4af37] bg-[rgba(120,90,20,0.35)] text-[#e8c547]"
@@ -165,33 +194,45 @@ export default function PaymentsPage() {
         ))}
       </div>
 
-      <PaymentsTable
-        payments={payments}
-        loading={paymentsFetching && !paymentsData}
-        actionId={actionId}
-        error={actionError}
-        page={page}
-        limit={limit}
-        total={paymentsData?.total ?? 0}
-        onPageChange={setPage}
-        onLimitChange={setLimit}
-        onRefresh={() => {
-          setActionError(null);
-          void refetch();
-        }}
-        onApprove={onApprove}
-        onReject={onReject}
-      />
+      {isError && payments.length === 0 ? (
+        <div className="rounded-xl border border-[#e74c3c]/40 bg-[rgba(120,30,30,0.2)] px-4 py-6 text-center">
+          <p className="text-sm text-[#ff8f8f]">
+            {extractApiError(error, "Could not load payments.")}
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="mt-3 rounded-md border border-[#d4af37]/50 px-3 py-1.5 text-xs font-semibold text-[#e8c547]"
+          >
+            Retry
+          </button>
+        </div>
+      ) : (
+        <PaymentsTable
+          payments={payments}
+          loading={paymentsLoading && payments.length === 0}
+          loadingMore={paymentsFetching && page > 1}
+          actionId={actionId}
+          error={actionError}
+          page={page}
+          limit={limit}
+          total={total}
+          hasMore={hasMore}
+          onPageChange={setPage}
+          onLimitChange={(next) => {
+            setLimit(next);
+            setPage(1);
+          }}
+          onLoadMore={loadMore}
+          onRefresh={() => {
+            setActionError(null);
+            setPage(1);
+            void refetch();
+          }}
+          onApprove={onApprove}
+          onReject={onReject}
+        />
+      )}
     </div>
   );
-}
-
-function extractApiError(err: unknown, fallback: string): string {
-  if (err && typeof err === "object" && "data" in err) {
-    const data = (err as { data?: { message?: unknown } }).data;
-    const message = data?.message;
-    if (Array.isArray(message)) return message.join(", ");
-    if (typeof message === "string" && message.trim()) return message;
-  }
-  return fallback;
 }

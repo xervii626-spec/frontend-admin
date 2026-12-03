@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(ops)/layout,_N_T_/(ops)/leaderboard/layout,_N_T_/(ops)/leaderboard/page,_N_T_/leaderboard"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/6978bfd31be362c9700396d9fc5f5b1cb75538e05ae1db3f8b5f338e4c359534/$/leaderboard",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(ops)/leaderboard/page"
+    },
+    "isFallback": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(ops)/layout,_N_T_/(ops)/faqs/layout,_N_T_/(ops)/faqs/page,_N_T_/faqs"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/20f9cf8f641e26b0ef0988c5352b09c00b7f16c76880167748d8778fd3ef53f6/$/faqs",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(ops)/faqs/page"
+    },
+    "isFallback": false
+  }
+}

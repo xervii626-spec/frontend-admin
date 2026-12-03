@@ -127,6 +127,8 @@ export const baseApi = createApi({
     "Quests",
     "Announcements",
     "Faqs",
+    "Leaderboard",
+    "Ads",
   ],
   endpoints: () => ({}),
 });

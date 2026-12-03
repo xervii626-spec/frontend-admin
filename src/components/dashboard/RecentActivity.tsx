@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { DataTable, type DataColumn } from "@/components/table/DataTable";
+import { useServerInfiniteList } from "@/hooks/useServerInfiniteList";
+import { extractApiError } from "@/lib/extractApiError";
 import {
   useGetAdminActivityQuery,
   type AdminActivityItem,
@@ -26,21 +28,11 @@ function formatTime(iso: string) {
   });
 }
 
-function formatUsd(value: string) {
-  const n = Number(value);
-  if (Number.isNaN(n)) return value;
-  return n.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
-
 function formatMmk(value: string) {
   const n = Number(value);
   if (Number.isNaN(n)) return value;
   return n.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 0,
   });
 }
 
@@ -80,15 +72,13 @@ const COLUMNS: DataColumn<AdminActivityItem>[] = [
     ),
   },
   {
-    key: "amountUsd",
+    key: "amountMmk",
     header: "AMOUNT",
     className: "whitespace-nowrap",
     render: (row) => (
-      <span className="font-semibold tabular-nums">
-        <span>${formatUsd(row.amountUsd)}</span>
-        <span className="ml-1.5 text-[0.68rem] font-normal text-[#8a8070]">
-          ({formatMmk(row.amountMmk)} MMK)
-        </span>
+      <span className="font-semibold tabular-nums text-[#e8c547]">
+        {formatMmk(row.amountMmk)}{" "}
+        <span className="text-[0.68rem] font-normal text-[#8a8070]">MMK</span>
       </span>
     ),
   },
@@ -111,11 +101,19 @@ const COLUMNS: DataColumn<AdminActivityItem>[] = [
 export function RecentActivity() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
-  const { data, isLoading, isError, isFetching, refetch } =
+  const filterKey = String(limit);
+  const { data, isLoading, isError, error, isFetching, refetch } =
     useGetAdminActivityQuery({ page, limit });
 
-  const rows = data?.items ?? [];
-  const total = data?.total ?? 0;
+  const pageItems = useMemo(() => data?.items ?? [], [data]);
+  const { rows, total, hasMore, loadMore } = useServerInfiniteList({
+    pageItems,
+    total: data?.total,
+    page,
+    setPage,
+    filterKey,
+    isFetching,
+  });
 
   return (
     <section className="sd-dash-card flex min-h-[70vh] w-full flex-col rounded-xl border border-[#2f291c] bg-[#101010]">
@@ -125,33 +123,55 @@ export function RecentActivity() {
         </h2>
         <button
           type="button"
-          onClick={() => refetch()}
+          onClick={() => {
+            setPage(1);
+            void refetch();
+          }}
           className="inline-flex items-center gap-1.5 rounded-md border border-[#3a3220] bg-[#161616] px-2.5 py-1 text-[0.65rem] text-[#c5bba3] hover:border-[#d4af37]/50"
         >
           {isFetching ? "Refreshing…" : "Refresh"}
         </button>
       </div>
 
-      <DataTable
-        columns={COLUMNS}
-        rows={isError ? [] : rows}
-        rowKey={(row) => row.id}
-        loading={isLoading}
-        loadingText="Loading activity…"
-        emptyText="No bet / win activity yet."
-        errorText={
-          isError ? "Could not load activity. Check admin login / API." : null
-        }
-        tone="muted"
-        framed={false}
-        fill
-        page={page}
-        limit={limit}
-        total={total}
-        onPageChange={setPage}
-        onLimitChange={setLimit}
-        footerNote={isFetching ? "Updating…" : null}
-      />
+      {isError && rows.length === 0 ? (
+        <div className="px-4 py-10 text-center">
+          <p className="text-sm text-[#ff8f8f]">
+            {extractApiError(error, "Could not load activity.")}
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="mt-3 rounded-md border border-[#d4af37]/50 px-3 py-1.5 text-xs font-semibold text-[#e8c547]"
+          >
+            Retry
+          </button>
+        </div>
+      ) : (
+        <DataTable
+          columns={COLUMNS}
+          rows={rows}
+          rowKey={(row) => row.id}
+          loading={isLoading && rows.length === 0}
+          loadingMore={isFetching && page > 1}
+          loadingText="Loading activity…"
+          emptyText="No bet / win activity yet."
+          tone="muted"
+          framed={false}
+          fill
+          page={page}
+          limit={limit}
+          total={total}
+          onPageChange={setPage}
+          onLimitChange={(next) => {
+            setLimit(next);
+            setPage(1);
+          }}
+          infinite
+          hasMore={hasMore}
+          onLoadMore={loadMore}
+          footerNote={isFetching && page === 1 ? "Updating…" : null}
+        />
+      )}
     </section>
   );
 }

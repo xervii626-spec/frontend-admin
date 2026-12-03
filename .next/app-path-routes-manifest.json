@@ -1,0 +1,16 @@
+{
+  "/(ops)/ads/page": "/ads",
+  "/(ops)/agents/page": "/agents",
+  "/(ops)/announcements/page": "/announcements",
+  "/(ops)/big-wins/page": "/big-wins",
+  "/(ops)/dashboard/page": "/dashboard",
+  "/(ops)/faqs/page": "/faqs",
+  "/(ops)/leaderboard/page": "/leaderboard",
+  "/(ops)/payments/page": "/payments",
+  "/(ops)/players/page": "/players",
+  "/(ops)/quests/page": "/quests",
+  "/(ops)/rate/page": "/rate",
+  "/_not-found/page": "/_not-found",
+  "/login/page": "/login",
+  "/page": "/"
+}

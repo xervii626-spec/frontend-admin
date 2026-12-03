@@ -1,22 +1,46 @@
 import { baseApi } from "./baseApi";
 
+export type QuestGoalType = "bet" | "win" | "deposit" | "login";
+
 export type AdminQuestItem = {
   id: number;
   title: string;
   description: string | null;
-  goalType: "bet_count" | "bet_amount_usd" | string;
+  goalType: QuestGoalType | string;
   goalLabel: string;
   targetValue: string;
+  targetDisplay?: string;
   rewardUsd: string;
+  rewardMmk: string;
   isActive: boolean;
   createdAt: string;
   playerCount: number;
 };
 
+export type AdminQuestsListArgs = {
+  active?: "true" | "false";
+  page?: number;
+  limit?: number;
+} | void;
+
+export type AdminQuestsListResponse = {
+  page: number;
+  limit: number;
+  total: number;
+  items: AdminQuestItem[];
+};
+
 export const questsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    getAdminQuests: build.query<{ items: AdminQuestItem[] }, void>({
-      query: () => "/admin/quests",
+    getAdminQuests: build.query<AdminQuestsListResponse, AdminQuestsListArgs>({
+      query: (params) => ({
+        url: "/admin/quests",
+        params: {
+          page: params?.page ?? 1,
+          limit: params?.limit ?? 20,
+          active: params?.active,
+        },
+      }),
       providesTags: ["Quests"],
     }),
     createAdminQuest: build.mutation<
@@ -24,9 +48,9 @@ export const questsApi = baseApi.injectEndpoints({
       {
         title: string;
         description?: string;
-        goalType: "bet_count" | "bet_amount_usd";
+        goalType: QuestGoalType;
         targetValue: string;
-        rewardUsd: string;
+        rewardMmk: string;
       }
     >({
       query: (body) => ({
@@ -50,6 +74,13 @@ export const questsApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Quests"],
     }),
+    deleteAdminQuest: build.mutation<{ ok: boolean; id: number }, number>({
+      query: (id) => ({
+        url: `/admin/quests/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Quests"],
+    }),
   }),
 });
 
@@ -58,4 +89,5 @@ export const {
   useCreateAdminQuestMutation,
   useActivateAdminQuestMutation,
   useDeactivateAdminQuestMutation,
+  useDeleteAdminQuestMutation,
 } = questsApi;

@@ -1,6 +1,13 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type UIEvent,
+} from "react";
 
 export const PAGE_LIMITS = [10, 20, 50] as const;
 
@@ -31,6 +38,15 @@ type DataTableProps<T> = {
   onLimitChange: (limit: number) => void;
   footerNote?: ReactNode;
   banner?: ReactNode;
+  /** Hide page controls (still uses page/limit/total for slicing callers). */
+  showPagination?: boolean;
+  /** Append pages on scroll instead of Previous/Next. */
+  infinite?: boolean;
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
+  /** Max height for the scroll area when infinite (non-fill). */
+  scrollMaxClass?: string;
 };
 
 export function useClientPage<T>(rows: T[], initialLimit = 20) {
@@ -72,16 +88,53 @@ export function DataTable<T>({
   onLimitChange,
   footerNote,
   banner,
+  showPagination = true,
+  infinite = false,
+  hasMore = false,
+  loadingMore = false,
+  onLoadMore,
+  scrollMaxClass = "max-h-[min(70vh,640px)]",
 }: DataTableProps<T>) {
   const totalPages = Math.max(1, Math.ceil(total / limit) || 1);
+  const currentPage = Math.min(Math.max(page, 1), totalPages);
+  const visibleRows = infinite
+    ? rows.slice(0, Math.min(rows.length, currentPage * limit))
+    : rows;
+  const hasBufferedNext = infinite && visibleRows.length < rows.length;
+  const canGoPrev = currentPage > 1;
+  const canGoNext = infinite
+    ? hasBufferedNext || hasMore
+    : currentPage < totalPages;
   const colSpan = Math.max(columns.length, 1);
+  const showEmpty = !loading && visibleRows.length === 0;
   const message = errorText
     ? errorText
-    : loading
+    : loading && rows.length === 0
       ? loadingText
-      : rows.length === 0
+      : showEmpty
         ? emptyText
         : null;
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const onScroll = useCallback(
+    (event: UIEvent<HTMLDivElement>) => {
+      if (!infinite || !onLoadMore || !hasMore || loadingMore || loading) return;
+      const el = event.currentTarget;
+      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 120) {
+        onLoadMore();
+      }
+    },
+    [hasMore, infinite, loading, loadingMore, onLoadMore],
+  );
+
+  const footerLeft =
+    footerNote ??
+    (infinite ? (
+      <span>
+        Showing {visibleRows.length} of {total} total
+        {loadingMore ? " · loading…" : hasMore ? " · scroll for more" : ""}
+      </span>
+    ) : null);
 
   return (
     <div
@@ -94,13 +147,25 @@ export function DataTable<T>({
       }
     >
       {banner}
-      <div className={fill ? "min-h-0 flex-1 overflow-auto" : "overflow-x-auto"}>
+      <div
+        ref={scrollRef}
+        onScroll={infinite ? onScroll : undefined}
+        className={
+          fill
+            ? "min-h-0 flex-1 overflow-auto"
+            : infinite
+              ? `overflow-auto ${scrollMaxClass}`
+              : "overflow-x-auto"
+        }
+      >
         <table
           className={`w-full border-collapse text-left ${minWidthClass}`}
         >
           <thead
             className={
-              tone === "muted" ? "sticky top-0 z-10 bg-[#101010]" : undefined
+              tone === "muted" || infinite
+                ? "sticky top-0 z-10 bg-[#101010]"
+                : undefined
             }
           >
             <tr
@@ -139,7 +204,7 @@ export function DataTable<T>({
                 </td>
               </tr>
             ) : (
-              rows.map((row) => (
+              visibleRows.map((row) => (
                 <tr
                   key={rowKey(row)}
                   className="border-t border-[#2a2418] text-[0.78rem] text-[#e8e0d0] transition hover:bg-white/[0.02]"
@@ -159,51 +224,79 @@ export function DataTable<T>({
                 </tr>
               ))
             )}
+            {infinite && loadingMore && rows.length > 0 ? (
+              <tr>
+                <td
+                  colSpan={colSpan}
+                  className="px-4 py-3 text-center text-[0.72rem] text-[#8a8070]"
+                >
+                  Loading more…
+                </td>
+              </tr>
+            ) : null}
           </tbody>
         </table>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-[#2a2418] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0 text-[0.72rem] text-[#8a8070]">{footerNote}</div>
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-[0.7rem] text-[#8a8070]">
-            Page {Math.min(page, totalPages)} of {totalPages} · {total} total
-          </p>
-          <label className="inline-flex items-center gap-1.5 text-[0.68rem] text-[#c5bba3]">
-            Rows
-            <select
-              value={limit}
-              onChange={(event) => {
-                onLimitChange(Number(event.target.value));
-                onPageChange(1);
-              }}
-              className="rounded-md border border-[#3a3220] bg-[#161616] px-2 py-1 text-[0.7rem] text-[#f5efe0]"
-            >
-              {PAGE_LIMITS.map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => onPageChange(Math.max(1, page - 1))}
-            className="rounded-md border border-[#3a3220] bg-[#161616] px-3 py-1.5 text-[0.7rem] text-[#c5bba3] disabled:opacity-40"
-          >
-            Previous
-          </button>
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => onPageChange(page + 1)}
-            className="rounded-md border border-[#3a3220] bg-[#161616] px-3 py-1.5 text-[0.7rem] text-[#c5bba3] disabled:opacity-40"
-          >
-            Next
-          </button>
+      {showPagination || footerLeft ? (
+        <div className="flex flex-col gap-3 border-t border-[#2a2418] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 text-[0.72rem] text-[#8a8070]">
+            {footerLeft}
+          </div>
+          {showPagination ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-[0.7rem] text-[#8a8070]">
+                Page {currentPage} of {totalPages} · {total} total
+              </p>
+              <label className="inline-flex items-center gap-1.5 text-[0.68rem] text-[#c5bba3]">
+                Rows
+                <select
+                  value={limit}
+                  onChange={(event) => {
+                    onLimitChange(Number(event.target.value));
+                    onPageChange(1);
+                  }}
+                  className="rounded-md border border-[#3a3220] bg-[#161616] px-2 py-1 text-[0.7rem] text-[#f5efe0]"
+                >
+                  {PAGE_LIMITS.map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                disabled={!canGoPrev}
+                onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+                className="rounded-md border border-[#3a3220] bg-[#161616] px-3 py-1.5 text-[0.7rem] text-[#c5bba3] disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                disabled={!canGoNext || loading}
+                onClick={() => {
+                  if (!infinite) {
+                    onPageChange(currentPage + 1);
+                    return;
+                  }
+                  if (hasBufferedNext) {
+                    onPageChange(currentPage + 1);
+                    return;
+                  }
+                  if (hasMore && !loadingMore) {
+                    onLoadMore?.();
+                  }
+                }}
+                className="rounded-md border border-[#3a3220] bg-[#161616] px-3 py-1.5 text-[0.7rem] text-[#c5bba3] disabled:opacity-40"
+              >
+                {infinite && loadingMore ? "Loading…" : "Next"}
+              </button>
+            </div>
+          ) : null}
         </div>
-      </div>
+      ) : null}
     </div>
   );
 }

@@ -18,6 +18,8 @@ type SearchableSelectProps = {
   allLabel?: string;
   disabled?: boolean;
   className?: string;
+  /** Visible rows before overflow-y scroll (default 8). */
+  maxVisibleItems?: number;
 };
 
 export function SearchableSelect({
@@ -30,6 +32,7 @@ export function SearchableSelect({
   allLabel = "All",
   disabled = false,
   className = "",
+  maxVisibleItems = 8,
 }: SearchableSelectProps) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -125,25 +128,30 @@ export function SearchableSelect({
           <ul
             id={listId}
             role="listbox"
-            className="max-h-56 overflow-y-auto overscroll-contain py-1"
+            className="overflow-y-auto overscroll-contain py-1"
+            style={{
+              maxHeight: `${Math.max(1, maxVisibleItems) * 2.75}rem`,
+            }}
           >
-            <li>
-              <button
-                type="button"
-                role="option"
-                aria-selected={value == null}
-                onClick={() => {
-                  onChange(null);
-                  setOpen(false);
-                  setQuery("");
-                }}
-                className={`flex w-full px-3 py-2 text-left text-sm transition hover:bg-white/[0.04] ${
-                  value == null ? "text-[#e8c547]" : "text-[#c5bba3]"
-                }`}
-              >
-                {allLabel}
-              </button>
-            </li>
+            {allLabel ? (
+              <li>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={value == null}
+                  onClick={() => {
+                    onChange(null);
+                    setOpen(false);
+                    setQuery("");
+                  }}
+                  className={`flex w-full px-3 py-2 text-left text-sm transition hover:bg-white/[0.04] ${
+                    value == null ? "text-[#e8c547]" : "text-[#c5bba3]"
+                  }`}
+                >
+                  {allLabel}
+                </button>
+              </li>
+            ) : null}
             {filtered.length === 0 ? (
               <li className="px-3 py-3 text-sm text-[#8a8070]">{emptyText}</li>
             ) : (

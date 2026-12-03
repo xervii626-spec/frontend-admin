@@ -8,12 +8,15 @@ type PlayersTableProps = {
   players: PlayerRow[];
   mmkPerUsd?: number;
   loading?: boolean;
+  loadingMore?: boolean;
   busyId?: number | null;
   page: number;
   limit: number;
   total: number;
+  hasMore?: boolean;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
+  onLoadMore?: () => void;
   onToggleBlock?: (id: number, currentlyBlocked: boolean) => void;
   onAdjust?: (player: PlayerRow) => void;
   onEdit?: (player: PlayerRow) => void;
@@ -27,13 +30,6 @@ const STATUS_CLASS: Record<PlayerStatus, string> = {
     "border-[#e74c3c]/45 bg-[rgba(120,30,30,0.4)] text-[#ff8f8f]",
 };
 
-function formatUsd(n: number) {
-  return n.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
-
 function formatMmk(usd: number, rate: number) {
   return (usd * rate).toLocaleString("en-US", {
     maximumFractionDigits: 0,
@@ -44,12 +40,15 @@ export function PlayersTable({
   players,
   mmkPerUsd = 4500,
   loading,
+  loadingMore,
   busyId,
   page,
   limit,
   total,
+  hasMore = false,
   onPageChange,
   onLimitChange,
+  onLoadMore,
   onToggleBlock,
   onAdjust,
   onEdit,
@@ -61,42 +60,48 @@ export function PlayersTable({
         key: "username",
         header: "USER",
         render: (p) => (
-          <div className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#d4af37]/40 bg-[#1a160c] text-[0.7rem] font-bold text-[#e8c547]">
-              {p.initials}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-[#f5efe0]">
-                {p.username}
-              </p>
-              <p className="mt-0.5 text-[0.68rem] text-[#8a8070]">
-                ID {p.id} · Registered: {p.registered}
-              </p>
-            </div>
-          </div>
+          <p className="truncate text-sm font-semibold text-[#f5efe0]">
+            {p.username}
+          </p>
         ),
       },
       {
-        key: "nick",
-        header: "NICK",
-        render: (p) => <span className="text-sm text-[#e8e0d0]">{p.nick}</span>,
+        key: "masterAgentName",
+        header: "MASTER AGENT",
+        render: (p) => (
+          <span className="text-sm text-[#e8e0d0]">
+            {p.masterAgentName ?? "—"}
+          </span>
+        ),
+      },
+      {
+        key: "subAgentName",
+        header: "SUB AGENT",
+        render: (p) => (
+          <span className="text-sm text-[#e8e0d0]">
+            {p.subAgentName ?? "—"}
+          </span>
+        ),
+      },
+      {
+        key: "registered",
+        header: "CREATED",
+        render: (p) => (
+          <span className="text-sm tabular-nums text-[#c5bba3]">
+            {p.registered}
+          </span>
+        ),
       },
       {
         key: "balance",
         header: "BALANCE",
         render: (p) => (
-          <>
-            <p className="text-sm font-semibold tabular-nums text-[#f5efe0]">
-              ${formatUsd(p.balanceUsd)}{" "}
-              <span className="text-[0.68rem] font-normal text-[#8a8070]">
-                USD
-              </span>
-            </p>
-            <p className="mt-0.5 text-[0.78rem] tabular-nums text-[#e8c547]">
-              {formatMmk(p.balanceUsd, mmkPerUsd)}{" "}
-              <span className="text-[0.65rem] text-[#8a8070]">MMK</span>
-            </p>
-          </>
+          <p className="text-sm font-semibold tabular-nums text-[#e8c547]">
+            {formatMmk(p.balanceUsd, mmkPerUsd)}{" "}
+            <span className="text-[0.65rem] font-normal text-[#8a8070]">
+              MMK
+            </span>
+          </p>
         ),
       },
       {
@@ -165,6 +170,7 @@ export function PlayersTable({
       rows={players}
       rowKey={(player) => player.id}
       loading={loading}
+      loadingMore={loadingMore}
       loadingText="Loading players…"
       emptyText="No players match your filters."
       minWidthClass="min-w-[760px]"
@@ -173,6 +179,9 @@ export function PlayersTable({
       total={total}
       onPageChange={onPageChange}
       onLimitChange={onLimitChange}
+      infinite
+      hasMore={hasMore}
+      onLoadMore={onLoadMore}
     />
   );
 }

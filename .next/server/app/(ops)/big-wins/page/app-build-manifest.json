@@ -1,0 +1,17 @@
+{
+  "pages": {
+    "/(ops)/big-wins/page": [
+      "static/chunks/108b5652f17db682.css",
+      "static/chunks/09ba1963ad30d9b3.js",
+      "static/chunks/4346944666d9dc28.js",
+      "static/chunks/7d5fd19a460be294.js",
+      "static/chunks/ac0f822429e078d6.js",
+      "static/chunks/56204c125e497b99.js",
+      "static/chunks/6dd58c53b42f3f9b.js",
+      "static/chunks/91adb7bdb9870c6a.js",
+      "static/chunks/667b5c7e975bf4b1.js",
+      "static/chunks/aeb20e4b5bdae777.js",
+      "static/chunks/turbopack-3ba72883c79b407a.js"
+    ]
+  }
+}

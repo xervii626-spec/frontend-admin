@@ -1,5 +1,14 @@
 import { baseApi } from "./baseApi";
 
+export type BigWinThresholdItem = {
+  id: number;
+  amountMmk: string;
+  label: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export const settingsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getTelegramRegister: build.query<{ telegramRegisterUrl: string }, void>({
@@ -48,18 +57,47 @@ export const settingsApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Settings"],
     }),
-    getBigWinThreshold: build.query<{ bigWinThresholdMmk: string }, void>({
-      query: () => "/admin/settings/big-win-threshold",
+    getBigWinThresholds: build.query<
+      {
+        effectiveThresholdMmk: string;
+        items: BigWinThresholdItem[];
+      },
+      void
+    >({
+      query: () => "/admin/settings/big-win-thresholds",
       providesTags: ["Settings"],
     }),
-    setBigWinThreshold: build.mutation<
-      { key: string; bigWinThresholdMmk: string },
-      { bigWinThresholdMmk: string }
+    createBigWinThreshold: build.mutation<
+      BigWinThresholdItem,
+      { amountMmk: string; label?: string }
     >({
       query: (body) => ({
-        url: "/admin/settings/big-win-threshold",
+        url: "/admin/settings/big-win-thresholds",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Settings"],
+    }),
+    updateBigWinThreshold: build.mutation<
+      BigWinThresholdItem,
+      {
+        id: number;
+        amountMmk?: string;
+        label?: string | null;
+        isActive?: boolean;
+      }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/admin/settings/big-win-thresholds/${id}`,
         method: "PUT",
         body,
+      }),
+      invalidatesTags: ["Settings"],
+    }),
+    deleteBigWinThreshold: build.mutation<{ ok: boolean }, { id: number }>({
+      query: ({ id }) => ({
+        url: `/admin/settings/big-win-thresholds/${id}`,
+        method: "DELETE",
       }),
       invalidatesTags: ["Settings"],
     }),
@@ -71,6 +109,8 @@ export const {
   useSetTelegramRegisterMutation,
   useGetDailyLoginBonusQuery,
   useSetDailyLoginBonusMutation,
-  useGetBigWinThresholdQuery,
-  useSetBigWinThresholdMutation,
+  useGetBigWinThresholdsQuery,
+  useCreateBigWinThresholdMutation,
+  useUpdateBigWinThresholdMutation,
+  useDeleteBigWinThresholdMutation,
 } = settingsApi;

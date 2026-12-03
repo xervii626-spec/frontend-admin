@@ -16,6 +16,11 @@ export type AdminPlayerItem = {
   country: string | null;
   isBlocked: boolean;
   createdAt: string;
+  agentId?: number | null;
+  masterAgentId?: number | null;
+  masterAgentName?: string | null;
+  subAgentId?: number | null;
+  subAgentName?: string | null;
   wallet: AdminPlayerWallet | null;
 };
 

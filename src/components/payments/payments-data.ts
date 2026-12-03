@@ -1,12 +1,10 @@
 import type { AdminPaymentItem } from "@/store/api/paymentsApi";
 
 export type PaymentType = "DEPOSIT" | "WITHDRAW";
-export type PlayerTier = "VIP" | "REGULAR";
 
 export type PaymentRow = {
   id: number;
   player: string;
-  tier: PlayerTier;
   type: PaymentType;
   status: string;
   amountMmk: number;
@@ -19,12 +17,19 @@ export type PaymentRow = {
   requestedAt: string;
 };
 
+/** Amount text color by MMK size (display-only). */
+export function amountMmkColorClass(amountMmk: number): string {
+  if (amountMmk >= 500_000) return "text-[#ff6b5a]"; // red
+  if (amountMmk >= 100_000) return "text-[#ff9f43]"; // orange
+  if (amountMmk >= 50_000) return "text-[#e8c547]"; // golden
+  return "text-[#7dffa3]"; // green
+}
+
 export function mapAdminPaymentToRow(item: AdminPaymentItem): PaymentRow {
   const isWithdraw = item.type === "withdraw";
   return {
     id: item.id,
     player: item.player?.username ?? `player#${item.playerId}`,
-    tier: "REGULAR",
     type: isWithdraw ? "WITHDRAW" : "DEPOSIT",
     status: item.status,
     amountMmk: Number(item.amountMmk) || 0,

@@ -3,6 +3,7 @@
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { BigWinToastHost } from "@/components/ui/BigWinToastHost";
 import {
   NavTransitionProvider,
   PageOpening,
@@ -11,8 +12,13 @@ import {
 import { useAdminRealtime } from "@/hooks/useAdminRealtime";
 
 function OpsRealtimeBridge({ children }: { children: React.ReactNode }) {
-  useAdminRealtime();
-  return <>{children}</>;
+  const { bigWinToasts, dismissBigWin } = useAdminRealtime();
+  return (
+    <>
+      {children}
+      <BigWinToastHost toasts={bigWinToasts} onDismiss={dismissBigWin} />
+    </>
+  );
 }
 
 function OpsMain({ children }: { children: React.ReactNode }) {

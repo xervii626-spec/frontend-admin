@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(ops)/layout,_N_T_/(ops)/quests/layout,_N_T_/(ops)/quests/page,_N_T_/quests"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/00beafefadb4ea6e2ed51ab5886218d8170844b3291995d986659d0b1dfd9c52/$/quests",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(ops)/quests/page"
+    },
+    "isFallback": false
+  }
+}
