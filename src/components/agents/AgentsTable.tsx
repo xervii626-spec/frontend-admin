@@ -102,13 +102,17 @@ export function AgentsTable({
         align: "center",
         render: (row) => (
           <div className="flex items-center justify-center gap-1.5">
-            <ActionBtn
-              label="Edit agent"
+            <button
+              type="button"
+              aria-label="Edit agent"
+              title="Edit agent"
               disabled={busyId === row.id}
               onClick={() => onEdit?.(row)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#d4af37]/45 px-2.5 text-[0.72rem] font-bold text-[#e8c547] transition hover:border-[#d4af37]/70 hover:bg-[rgba(120,90,20,0.25)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <EditIcon />
-            </ActionBtn>
+              Edit
+            </button>
             <ActionBtn
               label={row.isActive ? "Deactivate agent" : "Activate agent"}
               danger={row.isActive}
