@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { DataTable, type DataColumn } from "@/components/table/DataTable";
 import { useServerInfiniteList } from "@/hooks/useServerInfiniteList";
 import { extractApiError } from "@/lib/extractApiError";
+import { resolveMediaUrl } from "@/lib/media-url";
 import { uploadViaPresign } from "@/lib/uploadImage";
 import { useAppSelector } from "@/store/hooks";
 import {
@@ -54,7 +55,7 @@ export default function AdsPage() {
       render: (row) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={row.imageUrl}
+          src={resolveMediaUrl(row.imageUrl) ?? row.imageUrl}
           alt={`Ad ${row.id}`}
           className="h-16 w-40 rounded-md border border-[#3a3220] object-cover"
         />
