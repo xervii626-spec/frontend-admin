@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --font-cinzel: "Cinzel", serif;
+  --font-manrope: "Manrope", sans-serif;
   --sd-bg: #050505;
   --sd-panel: #0e0e0e;
   --sd-gold: #d4af37;

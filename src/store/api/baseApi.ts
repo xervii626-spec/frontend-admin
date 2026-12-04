@@ -15,23 +15,31 @@ import {
 function resolveApiBase(): string {
   const fromEnv = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
   if (fromEnv) return fromEnv;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("NEXT_PUBLIC_API_URL is required in production");
+  if (process.env.NODE_ENV !== "production") {
+    return "http://localhost:5000";
   }
-  return "http://localhost:5000";
+  // Do not throw at import/prerender time — Amplify builds without .env.
+  // Set NEXT_PUBLIC_API_URL in Amplify env for runtime API calls.
+  return "";
 }
 
-const rawBaseQuery = fetchBaseQuery({
-  baseUrl: resolveApiBase(),
-  prepareHeaders: (headers, { getState }) => {
-    const token = (getState() as RootState).auth.accessToken;
-    if (token) {
-      headers.set("Authorization", `Bearer ${token}`);
-    }
-    headers.set("Content-Type", "application/json");
-    return headers;
-  },
-});
+const rawBaseQuery: BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError
+> = async (args, api, extra) => {
+  return fetchBaseQuery({
+    baseUrl: resolveApiBase(),
+    prepareHeaders: (headers, { getState }) => {
+      const token = (getState() as RootState).auth.accessToken;
+      if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+      headers.set("Content-Type", "application/json");
+      return headers;
+    },
+  })(args, api, extra);
+};
 
 let refreshPromise: Promise<boolean> | null = null;
 
