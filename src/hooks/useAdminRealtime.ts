@@ -91,6 +91,7 @@ export function useAdminRealtime() {
           }
           if (payload.type === "big_win" && payload.payload) {
             const p = payload.payload;
+            dispatch(baseApi.util.invalidateTags(["BigWins"]));
             setBigWinToasts((prev) => {
               if (prev.some((t) => t.id === p.id)) return prev;
               return [

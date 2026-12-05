@@ -2,6 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { DataTable, type DataColumn } from "@/components/table/DataTable";
+import {
+  BigWinDetailModal,
+  type BigWinDetail,
+} from "@/components/big-wins/BigWinDetailModal";
 import { useServerInfiniteList } from "@/hooks/useServerInfiniteList";
 import { extractApiError } from "@/lib/extractApiError";
 import {
@@ -18,6 +22,7 @@ function fmt(value: string, digits = 2) {
 export default function AdminBigWinsPage() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
+  const [detail, setDetail] = useState<BigWinDetail | null>(null);
   const filterKey = String(limit);
   const { data, isLoading, isFetching, isError, error, refetch } =
     useGetAdminBigWinsQuery({ page, limit });
@@ -53,11 +58,28 @@ export default function AdminBigWinsPage() {
       ),
     },
     {
+      key: "agent",
+      header: "AGENT",
+      render: (r) =>
+        r.agentUsername || r.agentId != null ? (
+          <div className="text-sm text-[#c5bba3]">
+            <p>{r.agentDisplayName || r.agentUsername || `Agent #${r.agentId}`}</p>
+            {r.agentUsername ? (
+              <p className="text-[0.72rem] text-[#8a8070]">@{r.agentUsername}</p>
+            ) : null}
+          </div>
+        ) : (
+          <span className="text-sm text-[#8a8070]">—</span>
+        ),
+    },
+    {
       key: "game",
       header: "GAME",
       render: (r) => (
         <span className="text-sm text-[#c5bba3]">
-          {r.gameId != null ? `Game #${r.gameId}` : "—"}
+          {r.gameName ||
+            r.gameLabel ||
+            (r.gameId != null ? `Game #${r.gameId}` : "—")}
         </span>
       ),
     },
@@ -80,12 +102,17 @@ export default function AdminBigWinsPage() {
       ),
     },
     {
-      key: "rateUsed",
-      header: "RATE USED",
+      key: "actions",
+      header: "DETAIL",
+      align: "center",
       render: (r) => (
-        <span className="text-sm tabular-nums text-[#8a8070]">
-          {fmt(r.rateUsed, 4)}
-        </span>
+        <button
+          type="button"
+          onClick={() => setDetail(r)}
+          className="inline-flex h-8 items-center rounded-md border border-[#d4af37]/45 px-2.5 text-[0.72rem] font-bold text-[#e8c547] transition hover:border-[#d4af37]/70 hover:bg-[rgba(120,90,20,0.25)]"
+        >
+          View
+        </button>
       ),
     },
   ];
@@ -98,7 +125,7 @@ export default function AdminBigWinsPage() {
             BIG WINS
           </h2>
           <p className="mt-1 text-sm text-[#9a9280]">
-            Dedicated big-win feed with detailed win info
+            History of all big wins · who, game, amount
             {typeof data?.total === "number" ? ` · ${data.total} total` : ""}
             {isFetching ? " · refreshing…" : ""}
           </p>
@@ -137,7 +164,7 @@ export default function AdminBigWinsPage() {
           loadingMore={isFetching && page > 1}
           loadingText="Loading big wins…"
           emptyText="No big-win events yet."
-          minWidthClass="min-w-[820px]"
+          minWidthClass="min-w-[920px]"
           page={page}
           limit={limit}
           total={total}
@@ -151,6 +178,10 @@ export default function AdminBigWinsPage() {
           onLoadMore={loadMore}
         />
       )}
+
+      {detail ? (
+        <BigWinDetailModal win={detail} onClose={() => setDetail(null)} />
+      ) : null}
     </div>
   );
 }
