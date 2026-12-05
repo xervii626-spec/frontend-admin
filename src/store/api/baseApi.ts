@@ -131,6 +131,7 @@ export const baseApi = createApi({
     "Activity",
     "Dashboard",
     "Agents",
+    "AgentBalanceRequests",
     "Settings",
     "Quests",
     "Announcements",

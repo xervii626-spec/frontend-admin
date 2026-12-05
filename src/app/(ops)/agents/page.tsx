@@ -10,15 +10,25 @@ import {
   AgentFormModal,
   type AgentFormValues,
 } from "@/components/agents/AgentFormModal";
+import { AdjustMasterBalanceModal } from "@/components/agents/AdjustMasterBalanceModal";
+import {
+  DataTable,
+  type DataColumn,
+} from "@/components/table/DataTable";
 import { useServerInfiniteList } from "@/hooks/useServerInfiniteList";
 import { extractApiError } from "@/lib/extractApiError";
 import {
   useActivateMasterAgentMutation,
+  useApproveMasterBalanceRequestMutation,
+  useAdjustMasterAgentBalanceMutation,
   useCreateMasterAgentMutation,
   useDeactivateMasterAgentMutation,
   useGetMasterAgentsQuery,
+  useGetMasterBalanceRequestsQuery,
+  useRejectMasterBalanceRequestMutation,
   useUpdateMasterAgentMutation,
   type MasterAgentItem,
+  type MasterBalanceRequestItem,
 } from "@/store/api/agentsApi";
 
 export default function AgentsPage() {
@@ -32,6 +42,13 @@ export default function AgentsPage() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [formMode, setFormMode] = useState<"create" | "edit" | null>(null);
   const [editTarget, setEditTarget] = useState<MasterAgentItem | null>(null);
+  const [adjustTarget, setAdjustTarget] = useState<MasterAgentItem | null>(
+    null,
+  );
+  const [reqStatus, setReqStatus] = useState<
+    "pending" | "approved" | "rejected" | "all"
+  >("pending");
+  const [reqPage, setReqPage] = useState(1);
   const successTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -61,8 +78,25 @@ export default function AgentsPage() {
       limit,
     });
 
+  const {
+    data: reqData,
+    isLoading: reqLoading,
+    isFetching: reqFetching,
+    refetch: refetchReqs,
+  } = useGetMasterBalanceRequestsQuery({
+    status: reqStatus === "all" ? undefined : reqStatus,
+    page: reqPage,
+    limit: 20,
+  });
+
   const [createMaster, { isLoading: creating }] = useCreateMasterAgentMutation();
   const [updateMaster, { isLoading: updating }] = useUpdateMasterAgentMutation();
+  const [adjustBalance, { isLoading: adjusting }] =
+    useAdjustMasterAgentBalanceMutation();
+  const [approveReq, { isLoading: approving }] =
+    useApproveMasterBalanceRequestMutation();
+  const [rejectReq, { isLoading: rejecting }] =
+    useRejectMasterBalanceRequestMutation();
   const [activate] = useActivateMasterAgentMutation();
   const [deactivate] = useDeactivateMasterAgentMutation();
 
@@ -89,6 +123,10 @@ export default function AgentsPage() {
   const onEdit = useCallback((agent: MasterAgentItem) => {
     setEditTarget(agent);
     setFormMode("edit");
+  }, []);
+
+  const onAdjust = useCallback((agent: MasterAgentItem) => {
+    setAdjustTarget(agent);
   }, []);
 
   const onToggle = useCallback(
@@ -129,6 +167,7 @@ export default function AgentsPage() {
         displayName: values.displayName,
         phone: values.phone,
         password: values.password!,
+        initialBalanceMmk: values.initialBalanceMmk ?? "0",
       }).unwrap();
       showSuccess("Master agent created.");
       setPage(1);
@@ -151,6 +190,7 @@ export default function AgentsPage() {
                 ...a,
                 displayName: updated.displayName ?? values.displayName,
                 phone: updated.phone ?? values.phone,
+                balanceMmk: updated.balanceMmk ?? a.balanceMmk,
               }
             : a,
         ),
@@ -158,6 +198,105 @@ export default function AgentsPage() {
       showSuccess("Master agent updated.");
     }
   }
+
+  const reqColumns = useMemo<DataColumn<MasterBalanceRequestItem>[]>(
+    () => [
+      {
+        key: "master",
+        header: "MASTER",
+        render: (row) => (
+          <div>
+            <p className="text-sm font-semibold text-[#f5efe0]">
+              {row.master?.username ?? `Master #${row.masterId}`}
+            </p>
+            <p className="text-[0.7rem] text-[#9a9280]">
+              Float now: {formatMmk(row.master?.balanceMmk)} MMK
+            </p>
+          </div>
+        ),
+      },
+      {
+        key: "amount",
+        header: "AMOUNT",
+        render: (row) => (
+          <span className="text-sm font-semibold tabular-nums text-[#e8c547]">
+            {formatMmk(row.amountMmk)} MMK
+          </span>
+        ),
+      },
+      {
+        key: "note",
+        header: "NOTE",
+        render: (row) => (
+          <span className="text-sm text-[#c5bba3]">{row.note || "—"}</span>
+        ),
+      },
+      {
+        key: "created",
+        header: "CREATED",
+        render: (row) => (
+          <span className="text-sm tabular-nums text-[#c5bba3]">
+            {formatWhen(row.createdAt)}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        header: "STATUS",
+        render: (row) => <StatusPill status={row.status} />,
+      },
+      {
+        key: "actions",
+        header: "ACTIONS",
+        align: "center",
+        render: (row) =>
+          row.status === "pending" ? (
+            <div className="flex flex-wrap justify-center gap-1.5">
+              <button
+                type="button"
+                disabled={approving || rejecting}
+                onClick={async () => {
+                  setActionError(null);
+                  try {
+                    await approveReq({ id: row.id }).unwrap();
+                    showSuccess("Balance request approved.");
+                    void refetch();
+                  } catch (e) {
+                    setActionError(
+                      extractApiError(e, "Could not approve request."),
+                    );
+                  }
+                }}
+                className="h-8 rounded-md border border-[#2ecc71]/45 px-2.5 text-[0.72rem] font-bold text-[#7dffa3] hover:bg-[rgba(22,90,50,0.3)] disabled:opacity-50"
+              >
+                Approve
+              </button>
+              <button
+                type="button"
+                disabled={approving || rejecting}
+                onClick={async () => {
+                  setActionError(null);
+                  try {
+                    await rejectReq({ id: row.id }).unwrap();
+                    showSuccess("Balance request rejected.");
+                  } catch (e) {
+                    setActionError(
+                      extractApiError(e, "Could not reject request."),
+                    );
+                  }
+                }}
+                className="h-8 rounded-md border border-[#e74c3c]/45 px-2.5 text-[0.72rem] font-bold text-[#ff8f8f] hover:bg-[rgba(120,30,30,0.3)] disabled:opacity-50"
+              >
+                Reject
+              </button>
+            </div>
+          ) : (
+            <span className="text-xs text-[#8a8070]">—</span>
+          ),
+      },
+    ],
+    [approveReq, approving, refetch, rejectReq, rejecting],
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -167,7 +306,7 @@ export default function AgentsPage() {
         </h2>
         <div className="mt-2 h-px max-w-[140px] bg-gradient-to-r from-[#d4af37] via-[#d4af37]/70 to-transparent" />
         <p className="mt-2 text-sm text-[#9a9280]">
-          Master agents create players and handle deposit / withdraw
+          Fund master float · masters fund their sub-agents from it
           {typeof data?.total === "number" ? ` · ${data.total} total` : ""}
           {isFetching ? " · refreshing…" : ""}
         </p>
@@ -226,9 +365,64 @@ export default function AgentsPage() {
           }}
           onLoadMore={loadMore}
           onEdit={onEdit}
+          onAdjustBalance={onAdjust}
           onToggleActive={onToggle}
         />
       )}
+
+      <div className="mt-4">
+        <h3 className="font-[family-name:var(--font-cinzel)] text-lg tracking-[0.12em] text-[#e8c547]">
+          MASTER BALANCE REQUESTS
+        </h3>
+        <p className="mt-1 text-sm text-[#9a9280]">
+          Masters request more float · approve to credit their balance
+          {reqFetching ? " · refreshing…" : ""}
+        </p>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          {(["pending", "approved", "rejected", "all"] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => {
+                setReqStatus(s);
+                setReqPage(1);
+              }}
+              className={`rounded-full border px-3 py-1.5 text-[0.72rem] font-semibold tracking-[0.1em] ${
+                reqStatus === s
+                  ? "border-[#d4af37]/70 bg-[rgba(120,90,20,0.35)] text-[#e8c547]"
+                  : "border-[#3a3220] text-[#9a9280] hover:border-[#d4af37]/40"
+              }`}
+            >
+              {s.toUpperCase()}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => refetchReqs()}
+            className="rounded-full border border-[#3a3220] px-3 py-1.5 text-[0.72rem] font-semibold tracking-[0.1em] text-[#9a9280] hover:border-[#d4af37]/40"
+          >
+            REFRESH
+          </button>
+        </div>
+
+        <div className="mt-3">
+          <DataTable
+            columns={reqColumns}
+            rows={reqData?.items ?? []}
+            rowKey={(row) => row.id}
+            loading={reqLoading && !reqData}
+            loadingText="Loading requests…"
+            emptyText="No master balance requests."
+            minWidthClass="min-w-[720px]"
+            page={reqPage}
+            limit={20}
+            total={reqData?.total ?? 0}
+            onPageChange={setReqPage}
+            onLimitChange={() => undefined}
+          />
+        </div>
+      </div>
 
       {formMode ? (
         <AgentFormModal
@@ -243,6 +437,76 @@ export default function AgentsPage() {
           onSubmit={onFormSubmit}
         />
       ) : null}
+
+      {adjustTarget ? (
+        <AdjustMasterBalanceModal
+          key={adjustTarget.id}
+          agent={{
+            id: adjustTarget.id,
+            username: adjustTarget.username,
+            balanceMmk: adjustTarget.balanceMmk ?? "0",
+          }}
+          busy={adjusting}
+          onClose={() => setAdjustTarget(null)}
+          onSubmit={async (input) => {
+            setActionError(null);
+            const result = await adjustBalance({
+              id: adjustTarget.id,
+              ...input,
+            }).unwrap();
+            setRows((prev) =>
+              prev.map((a) =>
+                a.id === adjustTarget.id
+                  ? { ...a, balanceMmk: result.balanceMmk }
+                  : a,
+              ),
+            );
+            showSuccess("Master balance updated.");
+          }}
+        />
+      ) : null}
     </div>
   );
+}
+
+function StatusPill({ status }: { status: string }) {
+  const map: Record<string, string> = {
+    pending:
+      "border-[#d4af37]/45 bg-[rgba(120,90,20,0.35)] text-[#e8c547]",
+    approved:
+      "border-[#2ecc71]/40 bg-[rgba(22,90,50,0.4)] text-[#7dffa3]",
+    rejected:
+      "border-[#e74c3c]/45 bg-[rgba(120,30,30,0.4)] text-[#ff8f8f]",
+  };
+  return (
+    <span
+      className={`inline-flex rounded-full border px-2.5 py-1 text-[0.68rem] font-semibold capitalize ${
+        map[status] ?? "border-[#3a3220] text-[#c5bba3]"
+      }`}
+    >
+      {status}
+    </span>
+  );
+}
+
+function formatMmk(value?: string | null) {
+  if (value == null || value === "") return "—";
+  const n = Number(value);
+  if (!Number.isFinite(n)) return value;
+  return n.toLocaleString("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
+}
+
+function formatWhen(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }

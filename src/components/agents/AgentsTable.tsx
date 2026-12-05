@@ -17,6 +17,7 @@ type AgentsTableProps = {
   onLimitChange: (limit: number) => void;
   onLoadMore?: () => void;
   onEdit?: (agent: MasterAgentItem) => void;
+  onAdjustBalance?: (agent: MasterAgentItem) => void;
   onToggleActive?: (id: number, isActive: boolean) => void;
 };
 
@@ -33,6 +34,7 @@ export function AgentsTable({
   onLimitChange,
   onLoadMore,
   onEdit,
+  onAdjustBalance,
   onToggleActive,
 }: AgentsTableProps) {
   const columns = useMemo<DataColumn<MasterAgentItem>[]>(
@@ -59,6 +61,15 @@ export function AgentsTable({
         render: (row) => (
           <span className="text-sm tabular-nums text-[#c5bba3]">
             {row.phone || "—"}
+          </span>
+        ),
+      },
+      {
+        key: "balanceMmk",
+        header: "BALANCE",
+        render: (row) => (
+          <span className="text-sm font-semibold tabular-nums text-[#e8c547]">
+            {formatMmk(row.balanceMmk)} MMK
           </span>
         ),
       },
@@ -101,7 +112,7 @@ export function AgentsTable({
         header: "ACTIONS",
         align: "center",
         render: (row) => (
-          <div className="flex items-center justify-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
             <button
               type="button"
               aria-label="Edit agent"
@@ -112,6 +123,16 @@ export function AgentsTable({
             >
               <EditIcon />
               Edit
+            </button>
+            <button
+              type="button"
+              aria-label="Adjust balance"
+              title="Adjust balance"
+              disabled={busyId === row.id}
+              onClick={() => onAdjustBalance?.(row)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#d4af37]/45 px-2.5 text-[0.72rem] font-bold text-[#e8c547] transition hover:border-[#d4af37]/70 hover:bg-[rgba(120,90,20,0.25)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Balance
             </button>
             <ActionBtn
               label={row.isActive ? "Deactivate agent" : "Activate agent"}
@@ -125,7 +146,7 @@ export function AgentsTable({
         ),
       },
     ],
-    [busyId, onEdit, onToggleActive],
+    [busyId, onAdjustBalance, onEdit, onToggleActive],
   );
 
   return (
@@ -179,6 +200,16 @@ function ActionBtn({
       {children}
     </button>
   );
+}
+
+function formatMmk(value?: string | null) {
+  if (value == null || value === "") return "0";
+  const n = Number(value);
+  if (!Number.isFinite(n)) return value;
+  return n.toLocaleString("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
 }
 
 function EditIcon() {

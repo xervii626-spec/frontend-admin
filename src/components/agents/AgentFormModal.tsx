@@ -8,6 +8,8 @@ export type AgentFormValues = {
   displayName: string;
   phone: string;
   password?: string;
+  /** Create only — starting float credit in MMK */
+  initialBalanceMmk?: string;
 };
 
 type Props = {
@@ -29,6 +31,7 @@ export function AgentFormModal({
   const [displayName, setDisplayName] = useState(agent?.displayName ?? "");
   const [phone, setPhone] = useState(agent?.phone ?? "");
   const [password, setPassword] = useState("");
+  const [initialBalanceMmk, setInitialBalanceMmk] = useState("0");
   const [error, setError] = useState<string | null>(null);
 
   const title = mode === "create" ? "CREATE MASTER AGENT" : "EDIT MASTER AGENT";
@@ -64,12 +67,21 @@ export function AgentFormModal({
       return;
     }
 
+    if (mode === "create") {
+      if (!/^\d+(\.\d{1,2})?$/.test(initialBalanceMmk.trim())) {
+        setError("Initial balance must be a valid MMK amount (e.g. 500000).");
+        return;
+      }
+    }
+
     try {
       await onSubmit({
         username: mode === "create" ? username.trim() : undefined,
         displayName: name,
         phone: phone.trim(),
         password: password || undefined,
+        initialBalanceMmk:
+          mode === "create" ? initialBalanceMmk.trim() : undefined,
       });
       onClose();
     } catch (err) {
@@ -171,6 +183,39 @@ export function AgentFormModal({
               autoComplete="new-password"
             />
           </label>
+
+          {mode === "create" ? (
+            <label className="block">
+              <span className="mb-1 block text-[0.7rem] font-semibold tracking-[0.12em] text-[#d4af37]">
+                INITIAL BALANCE (MMK)
+              </span>
+              <input
+                value={initialBalanceMmk}
+                onChange={(e) =>
+                  setInitialBalanceMmk(e.target.value.replace(/[^\d.]/g, ""))
+                }
+                placeholder="e.g. 500000"
+                className="w-full rounded-md border border-[#d4af37]/45 bg-[#101010] px-3 py-2.5 text-sm text-[#f5efe0] placeholder:text-[#6b6560]"
+                disabled={busy}
+                inputMode="decimal"
+              />
+              <p className="mt-1 text-[0.7rem] text-[#8a8070]">
+                Float the master uses to fund sub-agents. Adjust later from the
+                table. Use 0 if none yet.
+              </p>
+            </label>
+          ) : agent ? (
+            <p className="rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2 text-sm text-[#c5bba3]">
+              Current float:{" "}
+              <span className="font-semibold text-[#e8c547]">
+                {Number(agent.balanceMmk || 0).toLocaleString("en-US", {
+                  maximumFractionDigits: 2,
+                })}{" "}
+                MMK
+              </span>
+              {" · "}use Adjust on the table to change.
+            </p>
+          ) : null}
 
           {error ? (
             <p className="rounded-md border border-[#e74c3c]/40 bg-[rgba(120,30,30,0.25)] px-3 py-2 text-sm text-[#ff8f8f]">
