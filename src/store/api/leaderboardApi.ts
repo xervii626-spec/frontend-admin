@@ -1,7 +1,7 @@
 import { baseApi } from "./baseApi";
 
 export type LeaderboardMetric = "win" | "bet" | "net" | "biggest";
-export type LeaderboardPeriod = "day" | "week" | "all";
+export type LeaderboardPeriod = "day" | "week" | "all" | "custom";
 
 export type LeaderboardRow = {
   rank: number;
@@ -16,6 +16,8 @@ export type LeaderboardResponse = {
   metric: LeaderboardMetric;
   period: LeaderboardPeriod;
   periodKey: string;
+  startDate?: string | null;
+  endDate?: string | null;
   timezone: string;
   mmkPerUsd: string;
   items: LeaderboardRow[];
@@ -27,13 +29,28 @@ export const leaderboardApi = baseApi.injectEndpoints({
       LeaderboardResponse,
       {
         metric?: LeaderboardMetric;
-        period?: LeaderboardPeriod;
+        period?: Exclude<LeaderboardPeriod, "custom">;
+        startDate?: string;
+        endDate?: string;
         limit?: number;
       }
     >({
-      query: ({ metric = "win", period = "day", limit = 50 }) => ({
+      query: ({
+        metric = "win",
+        period = "day",
+        startDate,
+        endDate,
+        limit = 50,
+      }) => ({
         url: "/admin/leaderboard",
-        params: { metric, period, limit },
+        params: startDate
+          ? {
+              metric,
+              startDate,
+              ...(endDate ? { endDate } : {}),
+              limit,
+            }
+          : { metric, period, limit },
       }),
       providesTags: ["Leaderboard"],
     }),

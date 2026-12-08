@@ -21,7 +21,7 @@ const METRICS: { id: LeaderboardMetric; label: string }[] = [
   { id: "biggest", label: "BIGGEST WIN" },
 ];
 
-const PERIODS: { id: LeaderboardPeriod; label: string }[] = [
+const PERIODS: { id: Exclude<LeaderboardPeriod, "custom">; label: string }[] = [
   { id: "day", label: "TODAY" },
   { id: "week", label: "WEEK" },
   { id: "all", label: "ALL TIME" },
@@ -31,10 +31,26 @@ const FETCH_LIMIT = 50;
 
 export default function AdminLeaderboardPage() {
   const [metric, setMetric] = useState<LeaderboardMetric>("win");
-  const [period, setPeriod] = useState<LeaderboardPeriod>("day");
+  const [period, setPeriod] =
+    useState<Exclude<LeaderboardPeriod, "custom">>("day");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  /** Applied custom range (empty = use preset period). */
+  const [appliedStart, setAppliedStart] = useState<string | undefined>();
+  const [appliedEnd, setAppliedEnd] = useState<string | undefined>();
+
+  const customActive = Boolean(appliedStart);
+
   const { data, isLoading, isFetching, isError, error, refetch } =
     useGetAdminLeaderboardQuery(
-      { metric, period, limit: FETCH_LIMIT },
+      customActive
+        ? {
+            metric,
+            startDate: appliedStart,
+            endDate: appliedEnd,
+            limit: FETCH_LIMIT,
+          }
+        : { metric, period, limit: FETCH_LIMIT },
       { pollingInterval: 30_000 },
     );
 
@@ -42,7 +58,7 @@ export default function AdminLeaderboardPage() {
 
   useEffect(() => {
     page.setPage(1);
-  }, [metric, period]);
+  }, [metric, period, appliedStart, appliedEnd]);
 
   const columns = useMemo<DataColumn<LeaderboardRow>[]>(
     () => [
@@ -80,6 +96,24 @@ export default function AdminLeaderboardPage() {
     [],
   );
 
+  function applyCustomRange() {
+    if (!startDate) return;
+    setAppliedStart(startDate);
+    setAppliedEnd(endDate || startDate);
+  }
+
+  function clearCustomRange() {
+    setStartDate("");
+    setEndDate("");
+    setAppliedStart(undefined);
+    setAppliedEnd(undefined);
+  }
+
+  function selectPreset(id: Exclude<LeaderboardPeriod, "custom">) {
+    clearCustomRange();
+    setPeriod(id);
+  }
+
   return (
     <div className="flex flex-col gap-5">
       <div>
@@ -98,9 +132,9 @@ export default function AdminLeaderboardPage() {
           <button
             key={p.id}
             type="button"
-            onClick={() => setPeriod(p.id)}
+            onClick={() => selectPreset(p.id)}
             className={`rounded-lg px-3 py-2 text-[0.7rem] font-semibold tracking-[0.12em] ${
-              period === p.id
+              !customActive && period === p.id
                 ? "bg-[#d4af37] text-[#1a1205]"
                 : "border border-[#2a2418] text-[#c4b48a] hover:text-[#e8c547]"
             }`}
@@ -108,6 +142,53 @@ export default function AdminLeaderboardPage() {
             {p.label}
           </button>
         ))}
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border border-[#2a2418] bg-[#0c140f]/60 px-3 py-3">
+        <label className="flex flex-col gap-1 text-[0.65rem] font-semibold tracking-[0.12em] text-[#9a9280]">
+          START
+          <input
+            type="date"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            className="rounded-lg border border-[#2a2418] bg-[#0a100c] px-2.5 py-2 text-sm text-[#f5efe0] outline-none focus:border-[#d4af37]/50"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-[0.65rem] font-semibold tracking-[0.12em] text-[#9a9280]">
+          END (optional)
+          <input
+            type="date"
+            value={endDate}
+            min={startDate || undefined}
+            onChange={(e) => setEndDate(e.target.value)}
+            className="rounded-lg border border-[#2a2418] bg-[#0a100c] px-2.5 py-2 text-sm text-[#f5efe0] outline-none focus:border-[#d4af37]/50"
+          />
+        </label>
+        <button
+          type="button"
+          disabled={!startDate}
+          onClick={applyCustomRange}
+          className={`rounded-lg px-3 py-2 text-[0.7rem] font-semibold tracking-[0.12em] ${
+            customActive
+              ? "bg-[#d4af37] text-[#1a1205]"
+              : "border border-[#d4af37]/45 text-[#e8c547] hover:bg-[#d4af37]/15 disabled:opacity-40"
+          }`}
+        >
+          APPLY RANGE
+        </button>
+        {customActive ? (
+          <button
+            type="button"
+            onClick={clearCustomRange}
+            className="rounded-lg border border-[#2a2418] px-3 py-2 text-[0.7rem] font-semibold tracking-[0.12em] text-[#9a9280] hover:text-[#e8c547]"
+          >
+            CLEAR
+          </button>
+        ) : null}
+        <p className="w-full text-[0.7rem] text-[#6f6658]">
+          No end date = that start day only. Max 92 days. Uses Yangon calendar
+          day rollups.
+        </p>
       </div>
 
       <div className="flex flex-wrap gap-2">
