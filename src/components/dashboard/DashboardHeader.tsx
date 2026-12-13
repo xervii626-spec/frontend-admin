@@ -12,6 +12,7 @@ const SECTION: Record<string, string> = {
   "/players": "PLAYERS",
   "/payments": "PAYMENTS",
   "/rate": "RATE",
+  "/summaries": "SUMMARIES",
   "/agents": "AGENTS",
   "/leaderboard": "LEADERBOARD",
   "/quests": "QUESTS",

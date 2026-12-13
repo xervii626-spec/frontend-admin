@@ -12,19 +12,22 @@ import {
   useDeleteBigWinThresholdMutation,
   useGetBigWinThresholdsQuery,
   useGetDailyLoginBonusQuery,
+  useGetFeePercentsQuery,
   useGetTelegramRegisterQuery,
   useSetDailyLoginBonusMutation,
+  useSetFeePercentsMutation,
   useSetTelegramRegisterMutation,
   useUpdateBigWinThresholdMutation,
   type BigWinThresholdItem,
 } from "@/store/api/settingsApi";
 
-type TabId = "rate" | "daily" | "bigwin";
+type TabId = "rate" | "daily" | "bigwin" | "fees";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "rate", label: "RATE & TELEGRAM" },
   { id: "daily", label: "DAILY LOGIN" },
   { id: "bigwin", label: "BIG WIN" },
+  { id: "fees", label: "FEES" },
 ];
 
 export default function RatePage() {
@@ -64,7 +67,7 @@ export default function RatePage() {
   const [tgError, setTgError] = useState<string | null>(null);
   const [tgFlash, setTgFlash] = useState(false);
 
-  const [dailyUsd, setDailyUsd] = useState("");
+  const [dailyMmk, setDailyMmk] = useState("");
   const [dailyError, setDailyError] = useState<string | null>(null);
   const [dailyFlash, setDailyFlash] = useState(false);
 
@@ -72,6 +75,27 @@ export default function RatePage() {
   const [bigWinLabel, setBigWinLabel] = useState("");
   const [bigWinError, setBigWinError] = useState<string | null>(null);
   const [bigWinFlash, setBigWinFlash] = useState(false);
+
+  const { data: feeData, isFetching: feeFetching } = useGetFeePercentsQuery();
+  const [setFees, { isLoading: feeSaving }] = useSetFeePercentsMutation();
+  const [depositFee, setDepositFee] = useState("");
+  const [winFee, setWinFee] = useState("");
+  const [withdrawFee, setWithdrawFee] = useState("");
+  const [feeError, setFeeError] = useState<string | null>(null);
+  const [feeFlash, setFeeFlash] = useState(false);
+
+  useEffect(() => {
+    if (feeData?.depositFeePercent != null)
+      setDepositFee(stripTrailingZeros(feeData.depositFeePercent));
+    if (feeData?.winFeePercent != null)
+      setWinFee(stripTrailingZeros(feeData.winFeePercent));
+    if (feeData?.withdrawFeePercent != null)
+      setWithdrawFee(stripTrailingZeros(feeData.withdrawFeePercent));
+  }, [
+    feeData?.depositFeePercent,
+    feeData?.winFeePercent,
+    feeData?.withdrawFeePercent,
+  ]);
 
   useEffect(() => {
     if (current) setValue(current);
@@ -84,17 +108,17 @@ export default function RatePage() {
   }, [tgData?.telegramRegisterUrl]);
 
   useEffect(() => {
-    if (typeof dailyData?.pendingDailyLoginBonusUsd === "string") {
-      setDailyUsd(dailyData.pendingDailyLoginBonusUsd);
-    } else if (typeof dailyData?.dailyLoginBonusUsd === "string") {
-      setDailyUsd(dailyData.dailyLoginBonusUsd);
+    if (typeof dailyData?.pendingDailyLoginBonusMmk === "string") {
+      setDailyMmk(dailyData.pendingDailyLoginBonusMmk);
+    } else if (typeof dailyData?.dailyLoginBonusMmk === "string") {
+      setDailyMmk(dailyData.dailyLoginBonusMmk);
     }
-  }, [dailyData?.dailyLoginBonusUsd, dailyData?.pendingDailyLoginBonusUsd]);
+  }, [dailyData?.dailyLoginBonusMmk, dailyData?.pendingDailyLoginBonusMmk]);
 
-  const hasPendingDaily = Boolean(dailyData?.pendingDailyLoginBonusUsd);
+  const hasPendingDaily = Boolean(dailyData?.pendingDailyLoginBonusMmk);
   const dailyUnchanged = hasPendingDaily
-    ? dailyUsd === (dailyData?.pendingDailyLoginBonusUsd ?? "")
-    : dailyUsd === (dailyData?.dailyLoginBonusUsd ?? "");
+    ? dailyMmk === (dailyData?.pendingDailyLoginBonusMmk ?? "")
+    : dailyMmk === (dailyData?.dailyLoginBonusMmk ?? "");
 
   const bigWinRows = bigWinData?.items ?? [];
   const bigWinTotal = bigWinRows.length;
@@ -208,7 +232,7 @@ export default function RatePage() {
         </h2>
         <div className="mt-2 h-px max-w-[140px] bg-gradient-to-r from-[#d4af37] via-[#d4af37]/70 to-transparent" />
         <p className="mt-2 text-sm text-[#9a9280]">
-          Rate, telegram, daily login &amp; big-win thresholds
+          Rate, telegram, daily login, big-win &amp; platform fees
         </p>
       </div>
 
@@ -400,12 +424,12 @@ export default function RatePage() {
             e.preventDefault();
             setDailyError(null);
             setDailyFlash(false);
-            if (!/^\d+(\.\d{1,4})?$/.test(dailyUsd) || Number(dailyUsd) <= 0) {
-              setDailyError("Enter a positive USD amount (max 4 decimals).");
+            if (!/^\d+(\.\d{1,2})?$/.test(dailyMmk) || Number(dailyMmk) <= 0) {
+              setDailyError("Enter a positive MMK amount.");
               return;
             }
             try {
-              await setDaily({ dailyLoginBonusUsd: dailyUsd }).unwrap();
+              await setDaily({ dailyLoginBonusMmk: dailyMmk }).unwrap();
               setDailyFlash(true);
             } catch (err) {
               setDailyError(extractApiError(err));
@@ -417,18 +441,18 @@ export default function RatePage() {
             DAILY LOGIN BONUS
           </p>
           <p className="mt-2 text-sm text-[#9a9280]">
-            Edit the amount. It applies from the next Yangon day — today stays
-            the same until then.
+            Enter MMK. It applies from the next Yangon day — today stays the
+            same until then.
           </p>
 
           <label className="mt-4 block">
             <span className="mb-1 block text-[0.7rem] font-semibold tracking-[0.12em] text-[#d4af37]">
-              AMOUNT (USD)
+              AMOUNT (MMK)
             </span>
             <input
-              value={dailyUsd}
+              value={dailyMmk}
               onChange={(e) =>
-                setDailyUsd(e.target.value.replace(/[^\d.]/g, ""))
+                setDailyMmk(e.target.value.replace(/[^\d.]/g, ""))
               }
               inputMode="decimal"
               disabled={dailySaving}
@@ -441,13 +465,13 @@ export default function RatePage() {
               <p className="text-[#f5efe0]">
                 Today:{" "}
                 <span className="tabular-nums font-semibold">
-                  {dailyData?.dailyLoginBonusUsd ?? "—"} USD
+                  {dailyData?.dailyLoginBonusMmk ?? "—"} MMK
                 </span>
               </p>
               <p className="text-[#e8c547]">
                 Next day:{" "}
                 <span className="tabular-nums font-semibold">
-                  {dailyData?.pendingDailyLoginBonusUsd} USD
+                  {dailyData?.pendingDailyLoginBonusMmk} MMK
                 </span>
               </p>
             </div>
@@ -455,7 +479,7 @@ export default function RatePage() {
             <p className="mt-3 text-sm text-[#9a9280]">
               Today:{" "}
               <span className="tabular-nums text-[#f5efe0]">
-                {dailyData?.dailyLoginBonusUsd ?? "—"} USD
+                {dailyData?.dailyLoginBonusMmk ?? "—"} MMK
               </span>
             </p>
           )}
@@ -608,6 +632,95 @@ export default function RatePage() {
           ) : null}
         </div>
       ) : null}
+
+      {tab === "fees" ? (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setFeeError(null);
+            setFeeFlash(false);
+            try {
+              await setFees({
+                depositFeePercent: depositFee,
+                winFeePercent: winFee,
+                withdrawFeePercent: withdrawFee,
+              }).unwrap();
+              setFeeFlash(true);
+            } catch (err) {
+              setFeeError(extractApiError(err, "Could not save fees."));
+            }
+          }}
+          className="max-w-lg rounded-xl border border-[#d4af37]/35 bg-[#0c0c0c] p-5"
+        >
+          <p className="text-[0.68rem] font-semibold tracking-[0.16em] text-[#8a8070]">
+            PLATFORM FEES {feeFetching ? "· refreshing…" : ""}
+          </p>
+          <p className="mt-2 text-sm text-[#9a9280]">
+            Deposit / withdraw fee on approve · Win fee on net win (win − bet)
+            only · all editable anytime
+          </p>
+          <label className="mt-4 block">
+            <span className="mb-1 block text-[0.7rem] font-semibold tracking-[0.12em] text-[#d4af37]">
+              DEPOSIT FEE %
+            </span>
+            <input
+              value={depositFee}
+              onChange={(e) =>
+                setDepositFee(e.target.value.replace(/[^\d.]/g, ""))
+              }
+              inputMode="decimal"
+              disabled={feeSaving}
+              className="w-full rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2.5 text-sm tabular-nums text-[#f5efe0]"
+            />
+          </label>
+          <label className="mt-4 block">
+            <span className="mb-1 block text-[0.7rem] font-semibold tracking-[0.12em] text-[#d4af37]">
+              WITHDRAW FEE %
+            </span>
+            <input
+              value={withdrawFee}
+              onChange={(e) =>
+                setWithdrawFee(e.target.value.replace(/[^\d.]/g, ""))
+              }
+              inputMode="decimal"
+              disabled={feeSaving}
+              className="w-full rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2.5 text-sm tabular-nums text-[#f5efe0]"
+            />
+          </label>
+          <label className="mt-4 block">
+            <span className="mb-1 block text-[0.7rem] font-semibold tracking-[0.12em] text-[#d4af37]">
+              WIN FEE % (NET WIN)
+            </span>
+            <input
+              value={winFee}
+              onChange={(e) => setWinFee(e.target.value.replace(/[^\d.]/g, ""))}
+              inputMode="decimal"
+              disabled={feeSaving}
+              className="w-full rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2.5 text-sm tabular-nums text-[#f5efe0]"
+            />
+          </label>
+          {feeError ? (
+            <p className="mt-3 text-sm text-[#ff8f8f]">{feeError}</p>
+          ) : null}
+          {feeFlash ? (
+            <p className="mt-3 text-sm text-[#7dffa3]">Fees saved.</p>
+          ) : null}
+          <button
+            type="submit"
+            disabled={feeSaving}
+            className="mt-4 w-full rounded-md bg-[#d4af37] px-3 py-2.5 text-sm font-semibold text-[#1a1205] disabled:opacity-50"
+          >
+            {feeSaving ? "Saving…" : "Save fees"}
+          </button>
+        </form>
+      ) : null}
     </div>
   );
+}
+
+function stripTrailingZeros(value: string) {
+  if (!value) return value;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return value;
+  return String(n);
 }

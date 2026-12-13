@@ -139,6 +139,7 @@ export const baseApi = createApi({
     "Leaderboard",
     "Ads",
     "BigWins",
+    "Summaries",
   ],
   endpoints: () => ({}),
 });

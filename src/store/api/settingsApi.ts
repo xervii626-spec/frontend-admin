@@ -28,8 +28,8 @@ export const settingsApi = baseApi.injectEndpoints({
     }),
     getDailyLoginBonus: build.query<
       {
-        dailyLoginBonusUsd: string;
-        pendingDailyLoginBonusUsd: string | null;
+        dailyLoginBonusMmk: string;
+        pendingDailyLoginBonusMmk: string | null;
         pendingFrom: string | null;
         appliesNextYangonDay: boolean;
         timezone: string;
@@ -42,13 +42,13 @@ export const settingsApi = baseApi.injectEndpoints({
     setDailyLoginBonus: build.mutation<
       {
         key: string;
-        dailyLoginBonusUsd: string;
-        pendingDailyLoginBonusUsd: string;
+        dailyLoginBonusMmk: string;
+        pendingDailyLoginBonusMmk: string;
         pendingFrom: string;
         appliesNextYangonDay: boolean;
         timezone: string;
       },
-      { dailyLoginBonusUsd: string }
+      { dailyLoginBonusMmk: string }
     >({
       query: (body) => ({
         url: "/admin/settings/daily-login-bonus",
@@ -101,6 +101,36 @@ export const settingsApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Settings"],
     }),
+    getFeePercents: build.query<
+      {
+        depositFeePercent: string;
+        winFeePercent: string;
+        withdrawFeePercent: string;
+      },
+      void
+    >({
+      query: () => "/admin/settings/fees",
+      providesTags: ["Settings"],
+    }),
+    setFeePercents: build.mutation<
+      {
+        depositFeePercent: string;
+        winFeePercent: string;
+        withdrawFeePercent: string;
+      },
+      {
+        depositFeePercent?: string;
+        winFeePercent?: string;
+        withdrawFeePercent?: string;
+      }
+    >({
+      query: (body) => ({
+        url: "/admin/settings/fees",
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["Settings"],
+    }),
   }),
 });
 
@@ -113,4 +143,6 @@ export const {
   useCreateBigWinThresholdMutation,
   useUpdateBigWinThresholdMutation,
   useDeleteBigWinThresholdMutation,
+  useGetFeePercentsQuery,
+  useSetFeePercentsMutation,
 } = settingsApi;

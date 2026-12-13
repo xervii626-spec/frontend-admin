@@ -13,6 +13,7 @@ const NAV = [
   { href: "/big-wins", label: "BIG WINS", icon: "bigwins" as const },
   { href: "/agents", label: "AGENTS", icon: "agents" as const },
   { href: "/leaderboard", label: "LEADERBOARD", icon: "leaderboard" as const },
+  { href: "/summaries", label: "SUMMARIES", icon: "trend" as const },
   { href: "/quests", label: "QUESTS", icon: "quests" as const },
   { href: "/announcements", label: "ANNOUNCE", icon: "announce" as const },
   { href: "/ads", label: "ADS", icon: "ads" as const },
