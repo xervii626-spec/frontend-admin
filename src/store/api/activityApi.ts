@@ -11,9 +11,12 @@ export type AdminActivityItem = {
   gameId: number | null;
   amountUsd: string;
   amountMmk: string;
+  feeUsd: string | null;
+  feeMmk: string | null;
+  feePercent: string | null;
   currency: string;
   status: string;
-  statusLabel: string;
+  statusLabel: string | null;
   rgsTransactionId: string;
 };
 

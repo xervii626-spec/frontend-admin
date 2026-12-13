@@ -10,7 +10,8 @@ import {
 } from "@/store/api/activityApi";
 
 const STATUS_CLASS: Record<string, string> = {
-  Settled: "bg-[rgba(22,90,50,0.55)] text-[#7dffa3] border-[#2ecc71]/35",
+  Bet: "bg-[rgba(60,50,20,0.55)] text-[#e8c547] border-[#d4af37]/35",
+  Lose: "bg-[rgba(90,40,40,0.35)] text-[#ffb4b4] border-[#e74c3c]/40",
   Win: "bg-[rgba(22,90,50,0.35)] text-[#7dffa3] border-[#2ecc71]/50",
   "Rolled back": "bg-[rgba(90,40,40,0.45)] text-[#ffb4b4] border-[#e74c3c]/40",
 };
@@ -83,18 +84,35 @@ const COLUMNS: DataColumn<AdminActivityItem>[] = [
     ),
   },
   {
+    key: "feeMmk",
+    header: "CUT",
+    className: "whitespace-nowrap",
+    render: (row) =>
+      row.activity === "Win" && row.feeMmk != null && Number(row.feeMmk) > 0 ? (
+        <span className="font-semibold tabular-nums text-[#ffb4b4]">
+          {formatMmk(row.feeMmk)}{" "}
+          <span className="text-[0.68rem] font-normal text-[#8a8070]">MMK</span>
+        </span>
+      ) : (
+        <span className="text-[#5a5248]">—</span>
+      ),
+  },
+  {
     key: "statusLabel",
     header: "STATUS",
-    render: (row) => (
-      <span
-        className={`inline-flex rounded-md border px-2 py-0.5 text-[0.62rem] font-semibold tracking-wide ${
-          STATUS_CLASS[row.statusLabel] ??
-          "bg-[#1a160c] text-[#c5bba3] border-[#3a3220]"
-        }`}
-      >
-        {row.statusLabel}
-      </span>
-    ),
+    render: (row) =>
+      row.statusLabel ? (
+        <span
+          className={`inline-flex rounded-md border px-2 py-0.5 text-[0.62rem] font-semibold tracking-wide ${
+            STATUS_CLASS[row.statusLabel] ??
+            "bg-[#1a160c] text-[#c5bba3] border-[#3a3220]"
+          }`}
+        >
+          {row.statusLabel}
+        </span>
+      ) : (
+        <span className="text-[#5a5248]">—</span>
+      ),
   },
 ];
 

@@ -704,7 +704,8 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$store$2f$api$2f$activ
 ;
 ;
 const STATUS_CLASS = {
-    Settled: "bg-[rgba(22,90,50,0.55)] text-[#7dffa3] border-[#2ecc71]/35",
+    Bet: "bg-[rgba(60,50,20,0.55)] text-[#e8c547] border-[#d4af37]/35",
+    Lose: "bg-[rgba(90,40,40,0.35)] text-[#ffb4b4] border-[#e74c3c]/40",
     Win: "bg-[rgba(22,90,50,0.35)] text-[#7dffa3] border-[#2ecc71]/50",
     "Rolled back": "bg-[rgba(90,40,40,0.45)] text-[#ffb4b4] border-[#e74c3c]/40"
 };
@@ -737,7 +738,7 @@ const COLUMNS = [
                 children: formatTime(row.createdAt)
             }, void 0, false, {
                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                lineNumber: 45,
+                lineNumber: 46,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0))
     },
@@ -752,14 +753,14 @@ const COLUMNS = [
                         children: row.username.slice(-2).toUpperCase()
                     }, void 0, false, {
                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                        lineNumber: 53,
+                        lineNumber: 54,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0)),
                     row.username
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                lineNumber: 52,
+                lineNumber: 53,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0))
     },
@@ -771,7 +772,7 @@ const COLUMNS = [
                 children: row.activity
             }, void 0, false, {
                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                lineNumber: 63,
+                lineNumber: 64,
                 columnNumber: 22
             }, ("TURBOPACK compile-time value", void 0))
     },
@@ -783,7 +784,7 @@ const COLUMNS = [
                 children: row.gameId != null ? String(row.gameId) : "—"
             }, void 0, false, {
                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                lineNumber: 69,
+                lineNumber: 70,
                 columnNumber: 7
             }, ("TURBOPACK compile-time value", void 0))
     },
@@ -801,26 +802,64 @@ const COLUMNS = [
                         children: "MMK"
                     }, void 0, false, {
                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                        lineNumber: 81,
+                        lineNumber: 82,
                         columnNumber: 9
                     }, ("TURBOPACK compile-time value", void 0))
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                lineNumber: 79,
+                lineNumber: 80,
                 columnNumber: 7
+            }, ("TURBOPACK compile-time value", void 0))
+    },
+    {
+        key: "feeMmk",
+        header: "CUT",
+        className: "whitespace-nowrap",
+        render: (row)=>row.activity === "Win" && row.feeMmk != null && Number(row.feeMmk) > 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                className: "font-semibold tabular-nums text-[#ffb4b4]",
+                children: [
+                    formatMmk(row.feeMmk),
+                    " ",
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                        className: "text-[0.68rem] font-normal text-[#8a8070]",
+                        children: "MMK"
+                    }, void 0, false, {
+                        fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
+                        lineNumber: 94,
+                        columnNumber: 11
+                    }, ("TURBOPACK compile-time value", void 0))
+                ]
+            }, void 0, true, {
+                fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
+                lineNumber: 92,
+                columnNumber: 9
+            }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                className: "text-[#5a5248]",
+                children: "—"
+            }, void 0, false, {
+                fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
+                lineNumber: 97,
+                columnNumber: 9
             }, ("TURBOPACK compile-time value", void 0))
     },
     {
         key: "statusLabel",
         header: "STATUS",
-        render: (row)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+        render: (row)=>row.statusLabel ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                 className: `inline-flex rounded-md border px-2 py-0.5 text-[0.62rem] font-semibold tracking-wide ${STATUS_CLASS[row.statusLabel] ?? "bg-[#1a160c] text-[#c5bba3] border-[#3a3220]"}`,
                 children: row.statusLabel
             }, void 0, false, {
                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                lineNumber: 89,
-                columnNumber: 7
+                lineNumber: 105,
+                columnNumber: 9
+            }, ("TURBOPACK compile-time value", void 0)) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                className: "text-[#5a5248]",
+                children: "—"
+            }, void 0, false, {
+                fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
+                lineNumber: 114,
+                columnNumber: 9
             }, ("TURBOPACK compile-time value", void 0))
     }
 ];
@@ -854,7 +893,7 @@ function RecentActivity() {
                         children: "RECENT ACTIVITY"
                     }, void 0, false, {
                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                        lineNumber: 121,
+                        lineNumber: 139,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -867,13 +906,13 @@ function RecentActivity() {
                         children: isFetching ? "Refreshing…" : "Refresh"
                     }, void 0, false, {
                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                        lineNumber: 124,
+                        lineNumber: 142,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                lineNumber: 120,
+                lineNumber: 138,
                 columnNumber: 7
             }, this),
             isError && rows.length === 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -884,7 +923,7 @@ function RecentActivity() {
                         children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$extractApiError$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["extractApiError"])(error, "Could not load activity.")
                     }, void 0, false, {
                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                        lineNumber: 138,
+                        lineNumber: 156,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -894,13 +933,13 @@ function RecentActivity() {
                         children: "Retry"
                     }, void 0, false, {
                         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                        lineNumber: 141,
+                        lineNumber: 159,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                lineNumber: 137,
+                lineNumber: 155,
                 columnNumber: 9
             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$table$2f$DataTable$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["DataTable"], {
                 columns: COLUMNS,
@@ -927,13 +966,13 @@ function RecentActivity() {
                 footerNote: isFetching && page === 1 ? "Updating…" : null
             }, void 0, false, {
                 fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-                lineNumber: 150,
+                lineNumber: 168,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/dashboard/RecentActivity.tsx",
-        lineNumber: 119,
+        lineNumber: 137,
         columnNumber: 5
     }, this);
 }

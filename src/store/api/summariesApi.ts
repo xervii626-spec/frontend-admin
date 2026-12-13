@@ -42,6 +42,7 @@ export const summariesApi = baseApi.injectEndpoints({
         period?: SummaryPeriod;
         date?: string;
         agentId?: number;
+        masterId?: number;
         page?: number;
         limit?: number;
       }
@@ -52,6 +53,7 @@ export const summariesApi = baseApi.injectEndpoints({
           period: params.period ?? "day",
           date: params.date || undefined,
           agentId: params.agentId,
+          masterId: params.masterId,
           page: params.page ?? 1,
           limit: params.limit ?? 20,
         },

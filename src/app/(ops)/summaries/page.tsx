@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { DataTable, type DataColumn } from "@/components/table/DataTable";
+import {
+  SearchableSelect,
+  type SearchableSelectOption,
+} from "@/components/ui/SearchableSelect";
 import { extractApiError } from "@/lib/extractApiError";
+import {
+  useGetMasterAgentsQuery,
+  useGetSubAgentsQuery,
+} from "@/store/api/agentsApi";
 import {
   useGetAdminSummariesQuery,
   type SummaryPeriod,
@@ -28,18 +36,61 @@ export default function AdminSummariesPage() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [dateError, setDateError] = useState<string | null>(null);
+  const [masterId, setMasterId] = useState<number | null>(null);
+  const [subId, setSubId] = useState<number | null>(null);
+
+  const { data: mastersData, isFetching: mastersLoading } =
+    useGetMasterAgentsQuery({ page: 1, limit: 200 });
+  const { data: subsData, isFetching: subsLoading } = useGetSubAgentsQuery();
+
+  const masters = mastersData?.items ?? [];
+  const allSubs = subsData?.items ?? [];
+
+  const filteredSubs = useMemo(() => {
+    if (masterId == null) return allSubs;
+    return allSubs.filter((s) => s.parentId === masterId);
+  }, [allSubs, masterId]);
+
+  const masterOptions = useMemo<SearchableSelectOption[]>(
+    () =>
+      masters.map((a) => ({
+        value: String(a.id),
+        label: a.displayName || a.username,
+        meta: `@${a.username}${a.isActive ? "" : " · inactive"}`,
+      })),
+    [masters],
+  );
+
+  const subOptions = useMemo<SearchableSelectOption[]>(
+    () =>
+      filteredSubs.map((a) => ({
+        value: String(a.id),
+        label: a.displayName || a.username,
+        meta: a.parentName
+          ? `@${a.username} · ${a.parentName}`
+          : `@${a.username}`,
+      })),
+    [filteredSubs],
+  );
 
   const { data, isLoading, isFetching, isError, error, refetch } =
     useGetAdminSummariesQuery({
       period,
       date: appliedDate,
+      agentId: subId ?? undefined,
+      masterId: subId == null ? (masterId ?? undefined) : undefined,
       page: appliedDate ? 1 : page,
       limit: appliedDate ? 1 : limit,
     });
 
   useEffect(() => {
     setPage(1);
-  }, [period, appliedDate]);
+  }, [period, appliedDate, masterId, subId]);
+
+  useEffect(() => {
+    if (subId == null) return;
+    if (!filteredSubs.some((s) => s.id === subId)) setSubId(null);
+  }, [filteredSubs, subId]);
 
   const columns = useMemo<DataColumn<SummaryRow>[]>(
     () => [
@@ -70,7 +121,9 @@ export default function AdminSummariesPage() {
         render: (row) => (
           <span
             className={`tabular-nums text-sm font-semibold ${
-              Number(row.agentResultUsd) >= 0 ? "text-[#7dffa3]" : "text-[#ff8f8f]"
+              Number(row.agentResultUsd) >= 0
+                ? "text-[#7dffa3]"
+                : "text-[#ff8f8f]"
             }`}
           >
             {fmt(row.agentResultMmk)}
@@ -106,7 +159,6 @@ export default function AdminSummariesPage() {
       return;
     }
     if (period === "month" && !date.endsWith("-01")) {
-      // normalize to month start
       setAppliedDate(`${date.slice(0, 7)}-01`);
       setDateError(null);
       return;
@@ -131,6 +183,36 @@ export default function AdminSummariesPage() {
           Win / lose + fees · Asia/Yangon · incomplete week/month up to today
           {isFetching ? " · refreshing…" : ""}
         </p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchableSelect
+          options={masterOptions}
+          value={masterId != null ? String(masterId) : null}
+          onChange={(next) => {
+            setMasterId(next != null ? Number(next) : null);
+            setSubId(null);
+          }}
+          placeholder={mastersLoading ? "Loading masters…" : "All masters"}
+          searchPlaceholder="Search master agent…"
+          allLabel="All masters"
+          emptyText="No master matches"
+          disabled={mastersLoading}
+          className="w-full min-w-[200px] sm:w-[220px] sm:flex-none"
+        />
+        <SearchableSelect
+          options={subOptions}
+          value={subId != null ? String(subId) : null}
+          onChange={(next) =>
+            setSubId(next != null ? Number(next) : null)
+          }
+          placeholder={subsLoading ? "Loading subs…" : "All sub-agents"}
+          searchPlaceholder="Search sub-agent…"
+          allLabel="All sub-agents"
+          emptyText="No sub-agent matches"
+          disabled={subsLoading}
+          className="w-full min-w-[200px] sm:w-[220px] sm:flex-none"
+        />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -217,4 +299,3 @@ function fmt(v: string) {
   if (!Number.isFinite(n)) return v;
   return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
-

@@ -1417,8 +1417,16 @@
     background-color: rgba(22, 90, 50, .55);
   }
 
+  .bg-\[rgba\(60\,50\,20\,0\.55\)\] {
+    background-color: rgba(60, 50, 20, .55);
+  }
+
   .bg-\[rgba\(90\,20\,20\,0\.55\)\] {
     background-color: rgba(90, 20, 20, .55);
+  }
+
+  .bg-\[rgba\(90\,40\,40\,0\.35\)\] {
+    background-color: rgba(90, 40, 40, .35);
   }
 
   .bg-\[rgba\(90\,40\,40\,0\.45\)\] {
@@ -2041,6 +2049,10 @@
     color: #2ecc71;
   }
 
+  .text-\[\#5a5248\] {
+    color: #5a5248;
+  }
+
   .text-\[\#5c5344\] {
     color: #5c5344;
   }
@@ -2461,6 +2473,10 @@
   @media (min-width: 40rem) {
     .sm\:block {
       display: block;
+    }
+
+    .sm\:w-\[220px\] {
+      width: 220px;
     }
 
     .sm\:w-\[240px\] {
