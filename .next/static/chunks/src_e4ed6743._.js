@@ -894,10 +894,20 @@ const PERIODS = [
         label: "MONTHLY"
     }
 ];
+/** Monday — used as min so step=7 only enables Mondays in the calendar. */ const WEEK_MIN_MONDAY = "2020-01-06";
+function mondayOf(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    const utc = Date.UTC(y, m - 1, d, 12);
+    const day = new Date(utc).getUTCDay() || 7; // Mon=1 … Sun=7
+    const mon = new Date(utc - (day - 1) * 86_400_000);
+    const yy = mon.getUTCFullYear();
+    const mm = String(mon.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(mon.getUTCDate()).padStart(2, "0");
+    return "".concat(yy, "-").concat(mm, "-").concat(dd);
+}
 function isMonday(iso) {
     const [y, m, d] = iso.split("-").map(Number);
-    const day = new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay();
-    return day === 1;
+    return new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay() === 1;
 }
 function AdminSummariesPage() {
     _s();
@@ -991,7 +1001,7 @@ function AdminSummariesPage() {
                                 children: row.label
                             }, void 0, false, {
                                 fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                                lineNumber: 101,
+                                lineNumber: 114,
                                 columnNumber: 11
                             }, this)
                     }["AdminSummariesPage.useMemo[columns]"]
@@ -1005,7 +1015,7 @@ function AdminSummariesPage() {
                                 children: fmt(row.totalBetMmk)
                             }, void 0, false, {
                                 fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                                lineNumber: 108,
+                                lineNumber: 121,
                                 columnNumber: 11
                             }, this)
                     }["AdminSummariesPage.useMemo[columns]"]
@@ -1019,7 +1029,7 @@ function AdminSummariesPage() {
                                 children: fmt(row.totalWinMmk)
                             }, void 0, false, {
                                 fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                                lineNumber: 115,
+                                lineNumber: 128,
                                 columnNumber: 11
                             }, this)
                     }["AdminSummariesPage.useMemo[columns]"]
@@ -1033,7 +1043,7 @@ function AdminSummariesPage() {
                                 children: fmt(row.agentResultMmk)
                             }, void 0, false, {
                                 fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                                lineNumber: 122,
+                                lineNumber: 135,
                                 columnNumber: 11
                             }, this)
                     }["AdminSummariesPage.useMemo[columns]"]
@@ -1047,7 +1057,7 @@ function AdminSummariesPage() {
                                 children: fmt(row.totalFeeMmk)
                             }, void 0, false, {
                                 fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                                lineNumber: 137,
+                                lineNumber: 150,
                                 columnNumber: 11
                             }, this)
                     }["AdminSummariesPage.useMemo[columns]"]
@@ -1067,22 +1077,49 @@ function AdminSummariesPage() {
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                                lineNumber: 146,
+                                lineNumber: 159,
                                 columnNumber: 11
                             }, this)
                     }["AdminSummariesPage.useMemo[columns]"]
                 }
             ]
     }["AdminSummariesPage.useMemo[columns]"], []);
-    function applyDate() {
-        if (!date) return;
-        if (period === "week" && !isMonday(date)) {
-            setDateError("Weekly calendar: pick a Monday only");
+    function onDateChange(raw) {
+        setDateError(null);
+        if (!raw) {
+            setDate("");
             return;
         }
-        if (period === "month" && !date.endsWith("-01")) {
-            setAppliedDate("".concat(date.slice(0, 7), "-01"));
+        if (period === "week") {
+            // Snap to that week's Monday (calendar should already be Mondays-only)
+            setDate(mondayOf(raw));
+            return;
+        }
+        if (period === "month") {
+            // type=month → YYYY-MM
+            setDate(raw.slice(0, 7));
+            return;
+        }
+        setDate(raw);
+    }
+    function applyDate() {
+        if (!date) return;
+        if (period === "week") {
+            const mon = mondayOf(date);
+            if (!isMonday(mon)) {
+                setDateError("Weekly: pick a Monday (week start)");
+                return;
+            }
+            setDate(mon);
             setDateError(null);
+            setAppliedDate(mon); // API returns that Mon→Sun week
+            return;
+        }
+        if (period === "month") {
+            const month = date.slice(0, 7);
+            setDate(month);
+            setDateError(null);
+            setAppliedDate("".concat(month, "-01")); // API returns that full month
             return;
         }
         setDateError(null);
@@ -1104,7 +1141,7 @@ function AdminSummariesPage() {
                         children: "SUMMARIES"
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                        lineNumber: 179,
+                        lineNumber: 220,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1115,13 +1152,13 @@ function AdminSummariesPage() {
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                        lineNumber: 182,
+                        lineNumber: 223,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                lineNumber: 178,
+                lineNumber: 219,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1142,7 +1179,7 @@ function AdminSummariesPage() {
                         className: "w-full min-w-[200px] sm:w-[220px] sm:flex-none"
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                        lineNumber: 189,
+                        lineNumber: 230,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$ui$2f$SearchableSelect$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["SearchableSelect"], {
@@ -1157,13 +1194,13 @@ function AdminSummariesPage() {
                         className: "w-full min-w-[200px] sm:w-[220px] sm:flex-none"
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                        lineNumber: 203,
+                        lineNumber: 244,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                lineNumber: 188,
+                lineNumber: 229,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1179,17 +1216,20 @@ function AdminSummariesPage() {
                             children: p.label
                         }, p.id, false, {
                             fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                            lineNumber: 220,
+                            lineNumber: 261,
                             columnNumber: 11
                         }, this)),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
-                        type: "date",
+                        type: period === "month" ? "month" : "date",
                         value: date,
-                        onChange: (e)=>setDate(e.target.value),
-                        className: "rounded-lg border border-[#2a2418] bg-[#0a100c] px-2.5 py-2 text-sm text-[#f5efe0] outline-none focus:border-[#d4af37]/50 [color-scheme:dark]"
+                        min: period === "week" ? WEEK_MIN_MONDAY : undefined,
+                        step: period === "week" ? 7 : undefined,
+                        onChange: (e)=>onDateChange(e.target.value),
+                        className: "rounded-lg border border-[#2a2418] bg-[#0a100c] px-2.5 py-2 text-sm text-[#f5efe0] outline-none focus:border-[#d4af37]/50 [color-scheme:dark]",
+                        title: period === "week" ? "Mondays only — shows that week" : period === "month" ? "Pick a month — shows that month" : undefined
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                        lineNumber: 237,
+                        lineNumber: 278,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1200,7 +1240,7 @@ function AdminSummariesPage() {
                         children: "APPLY"
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                        lineNumber: 243,
+                        lineNumber: 293,
                         columnNumber: 9
                     }, this),
                     appliedDate ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1210,7 +1250,23 @@ function AdminSummariesPage() {
                         children: "CLEAR"
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                        lineNumber: 252,
+                        lineNumber: 302,
+                        columnNumber: 11
+                    }, this) : null,
+                    period === "week" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                        className: "w-full text-[0.72rem] text-[#9a9280]",
+                        children: "Weekly: Mondays only · shows Mon→Sun for the chosen week"
+                    }, void 0, false, {
+                        fileName: "[project]/src/app/(ops)/summaries/page.tsx",
+                        lineNumber: 312,
+                        columnNumber: 11
+                    }, this) : null,
+                    period === "month" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                        className: "w-full text-[0.72rem] text-[#9a9280]",
+                        children: "Monthly: pick a month · shows that full month"
+                    }, void 0, false, {
+                        fileName: "[project]/src/app/(ops)/summaries/page.tsx",
+                        lineNumber: 317,
                         columnNumber: 11
                     }, this) : null,
                     dateError ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1218,13 +1274,13 @@ function AdminSummariesPage() {
                         children: dateError
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                        lineNumber: 262,
+                        lineNumber: 323,
                         columnNumber: 11
                     }, this) : null
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                lineNumber: 218,
+                lineNumber: 259,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$table$2f$DataTable$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["DataTable"], {
@@ -1249,18 +1305,18 @@ function AdminSummariesPage() {
                     children: "Refresh"
                 }, void 0, false, {
                     fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                    lineNumber: 284,
+                    lineNumber: 345,
                     columnNumber: 11
                 }, void 0)
             }, void 0, false, {
                 fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-                lineNumber: 266,
+                lineNumber: 327,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/app/(ops)/summaries/page.tsx",
-        lineNumber: 177,
+        lineNumber: 218,
         columnNumber: 5
     }, this);
 }

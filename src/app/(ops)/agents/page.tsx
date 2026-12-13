@@ -178,6 +178,7 @@ export default function AgentsPage() {
       const updated = await updateMaster({
         id: editTarget.id,
         body: {
+          username: values.username,
           displayName: values.displayName,
           phone: values.phone,
           password: values.password,
@@ -188,6 +189,7 @@ export default function AgentsPage() {
           a.id === editTarget.id
             ? {
                 ...a,
+                username: updated.username ?? values.username ?? a.username,
                 displayName: updated.displayName ?? values.displayName,
                 phone: updated.phone ?? values.phone,
                 balanceMmk: updated.balanceMmk ?? a.balanceMmk,

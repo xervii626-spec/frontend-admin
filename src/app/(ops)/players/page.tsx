@@ -214,6 +214,7 @@ export default function PlayersPage() {
       const updated = await updatePlayer({
         id: editTarget.id,
         body: {
+          username: values.username,
           nickname: values.nickname,
           password: values.password,
           country: values.country ?? null,

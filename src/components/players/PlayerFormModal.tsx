@@ -43,12 +43,13 @@ export function PlayerFormModal({
       return;
     }
 
+    const user = username.trim();
+    if (user.length < 3) {
+      setError("Username must be at least 3 characters.");
+      return;
+    }
+
     if (mode === "create") {
-      const user = username.trim();
-      if (user.length < 3) {
-        setError("Username must be at least 3 characters.");
-        return;
-      }
       if (password.length < 6) {
         setError("Password must be at least 6 characters.");
         return;
@@ -66,7 +67,7 @@ export function PlayerFormModal({
 
     try {
       await onSubmit({
-        username: mode === "create" ? username.trim() : undefined,
+        username: user,
         nickname: nick,
         password: password || undefined,
         country: countryCode || undefined,
@@ -94,9 +95,7 @@ export function PlayerFormModal({
               {title}
             </h3>
             {mode === "edit" && player ? (
-              <p className="mt-1 text-sm text-[#9a9280]">
-                {player.username} · ID {player.id}
-              </p>
+              <p className="mt-1 text-sm text-[#9a9280]">ID {player.id}</p>
             ) : (
               <p className="mt-1 text-sm text-[#9a9280]">
                 New account with $0.00 wallet
@@ -114,20 +113,18 @@ export function PlayerFormModal({
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-          {mode === "create" ? (
-            <label className="block">
-              <span className="mb-1 block text-[0.7rem] font-semibold tracking-[0.12em] text-[#d4af37]">
-                USERNAME
-              </span>
-              <input
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="w-full rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2.5 text-sm text-[#f5efe0]"
-                disabled={busy}
-                autoComplete="off"
-              />
-            </label>
-          ) : null}
+          <label className="block">
+            <span className="mb-1 block text-[0.7rem] font-semibold tracking-[0.12em] text-[#d4af37]">
+              USERNAME
+            </span>
+            <input
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="w-full rounded-md border border-[#3a3220] bg-[#101010] px-3 py-2.5 text-sm text-[#f5efe0]"
+              disabled={busy}
+              autoComplete="off"
+            />
+          </label>
 
           <label className="block">
             <span className="mb-1 block text-[0.7rem] font-semibold tracking-[0.12em] text-[#d4af37]">

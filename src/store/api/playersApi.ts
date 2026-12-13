@@ -63,6 +63,7 @@ export type CreatePlayerBody = {
 };
 
 export type UpdatePlayerBody = {
+  username?: string;
   nickname?: string;
   password?: string;
   country?: string | null;

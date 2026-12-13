@@ -23,10 +23,23 @@ const PERIODS: { id: SummaryPeriod; label: string }[] = [
   { id: "month", label: "MONTHLY" },
 ];
 
+/** Monday — used as min so step=7 only enables Mondays in the calendar. */
+const WEEK_MIN_MONDAY = "2020-01-06";
+
+function mondayOf(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const utc = Date.UTC(y, m - 1, d, 12);
+  const day = new Date(utc).getUTCDay() || 7; // Mon=1 … Sun=7
+  const mon = new Date(utc - (day - 1) * 86_400_000);
+  const yy = mon.getUTCFullYear();
+  const mm = String(mon.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(mon.getUTCDate()).padStart(2, "0");
+  return `${yy}-${mm}-${dd}`;
+}
+
 function isMonday(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
-  const day = new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay();
-  return day === 1;
+  return new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay() === 1;
 }
 
 export default function AdminSummariesPage() {
@@ -152,15 +165,43 @@ export default function AdminSummariesPage() {
     [],
   );
 
-  function applyDate() {
-    if (!date) return;
-    if (period === "week" && !isMonday(date)) {
-      setDateError("Weekly calendar: pick a Monday only");
+  function onDateChange(raw: string) {
+    setDateError(null);
+    if (!raw) {
+      setDate("");
       return;
     }
-    if (period === "month" && !date.endsWith("-01")) {
-      setAppliedDate(`${date.slice(0, 7)}-01`);
+    if (period === "week") {
+      // Snap to that week's Monday (calendar should already be Mondays-only)
+      setDate(mondayOf(raw));
+      return;
+    }
+    if (period === "month") {
+      // type=month → YYYY-MM
+      setDate(raw.slice(0, 7));
+      return;
+    }
+    setDate(raw);
+  }
+
+  function applyDate() {
+    if (!date) return;
+    if (period === "week") {
+      const mon = mondayOf(date);
+      if (!isMonday(mon)) {
+        setDateError("Weekly: pick a Monday (week start)");
+        return;
+      }
+      setDate(mon);
       setDateError(null);
+      setAppliedDate(mon); // API returns that Mon→Sun week
+      return;
+    }
+    if (period === "month") {
+      const month = date.slice(0, 7);
+      setDate(month);
+      setDateError(null);
+      setAppliedDate(`${month}-01`); // API returns that full month
       return;
     }
     setDateError(null);
@@ -235,10 +276,19 @@ export default function AdminSummariesPage() {
         ))}
 
         <input
-          type="date"
+          type={period === "month" ? "month" : "date"}
           value={date}
-          onChange={(e) => setDate(e.target.value)}
+          min={period === "week" ? WEEK_MIN_MONDAY : undefined}
+          step={period === "week" ? 7 : undefined}
+          onChange={(e) => onDateChange(e.target.value)}
           className="rounded-lg border border-[#2a2418] bg-[#0a100c] px-2.5 py-2 text-sm text-[#f5efe0] outline-none focus:border-[#d4af37]/50 [color-scheme:dark]"
+          title={
+            period === "week"
+              ? "Mondays only — shows that week"
+              : period === "month"
+                ? "Pick a month — shows that month"
+                : undefined
+          }
         />
         <button
           type="button"
@@ -256,6 +306,17 @@ export default function AdminSummariesPage() {
           >
             CLEAR
           </button>
+        ) : null}
+
+        {period === "week" ? (
+          <p className="w-full text-[0.72rem] text-[#9a9280]">
+            Weekly: Mondays only · shows Mon→Sun for the chosen week
+          </p>
+        ) : null}
+        {period === "month" ? (
+          <p className="w-full text-[0.72rem] text-[#9a9280]">
+            Monthly: pick a month · shows that full month
+          </p>
         ) : null}
 
         {dateError ? (

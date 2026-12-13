@@ -94,7 +94,12 @@ export const agentsApi = baseApi.injectEndpoints({
       MasterAgentItem,
       {
         id: number;
-        body: { displayName?: string; phone?: string; password?: string };
+        body: {
+          username?: string;
+          displayName?: string;
+          phone?: string;
+          password?: string;
+        };
       }
     >({
       query: ({ id, body }) => ({
