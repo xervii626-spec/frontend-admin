@@ -1623,12 +1623,12 @@ function PlayerFormModal(param) {
             setError("Nickname must be at least 3 characters.");
             return;
         }
+        const user = username.trim();
+        if (user.length < 3) {
+            setError("Username must be at least 3 characters.");
+            return;
+        }
         if (mode === "create") {
-            const user = username.trim();
-            if (user.length < 3) {
-                setError("Username must be at least 3 characters.");
-                return;
-            }
             if (password.length < 6) {
                 setError("Password must be at least 6 characters.");
                 return;
@@ -1644,7 +1644,7 @@ function PlayerFormModal(param) {
         }
         try {
             await onSubmit({
-                username: mode === "create" ? username.trim() : undefined,
+                username: user,
                 nickname: nick,
                 password: password || undefined,
                 country: countryCode || undefined
@@ -1673,32 +1673,31 @@ function PlayerFormModal(param) {
                                     children: title
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                                    lineNumber: 90,
+                                    lineNumber: 91,
                                     columnNumber: 13
                                 }, this),
                                 mode === "edit" && player ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                                     className: "mt-1 text-sm text-[#9a9280]",
                                     children: [
-                                        player.username,
-                                        " · ID ",
+                                        "ID ",
                                         player.id
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                                    lineNumber: 97,
+                                    lineNumber: 98,
                                     columnNumber: 15
                                 }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
                                     className: "mt-1 text-sm text-[#9a9280]",
                                     children: "New account with $0.00 wallet"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                                    lineNumber: 101,
+                                    lineNumber: 100,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                            lineNumber: 89,
+                            lineNumber: 90,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1709,20 +1708,20 @@ function PlayerFormModal(param) {
                             children: "✕"
                         }, void 0, false, {
                             fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                            lineNumber: 106,
+                            lineNumber: 105,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                    lineNumber: 88,
+                    lineNumber: 89,
                     columnNumber: 9
                 }, this),
                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
                     onSubmit: handleSubmit,
                     className: "mt-4 space-y-3.5",
                     children: [
-                        mode === "create" ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                             className: "block",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1730,8 +1729,8 @@ function PlayerFormModal(param) {
                                     children: "USERNAME"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                                    lineNumber: 119,
-                                    columnNumber: 15
+                                    lineNumber: 117,
+                                    columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
                                     value: username,
@@ -1741,15 +1740,15 @@ function PlayerFormModal(param) {
                                     autoComplete: "off"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                                    lineNumber: 122,
-                                    columnNumber: 15
+                                    lineNumber: 120,
+                                    columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                            lineNumber: 118,
-                            columnNumber: 13
-                        }, this) : null,
+                            lineNumber: 116,
+                            columnNumber: 11
+                        }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
                             className: "block",
                             children: [
@@ -1758,7 +1757,7 @@ function PlayerFormModal(param) {
                                     children: "NICKNAME"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                                    lineNumber: 133,
+                                    lineNumber: 130,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1769,13 +1768,13 @@ function PlayerFormModal(param) {
                                     autoComplete: "off"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                                    lineNumber: 136,
+                                    lineNumber: 133,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                            lineNumber: 132,
+                            lineNumber: 129,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
@@ -1786,7 +1785,7 @@ function PlayerFormModal(param) {
                                     children: mode === "create" ? "PASSWORD" : "PASSWORD (OPTIONAL)"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                                    lineNumber: 146,
+                                    lineNumber: 143,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1799,13 +1798,13 @@ function PlayerFormModal(param) {
                                     autoComplete: "new-password"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                                    lineNumber: 149,
+                                    lineNumber: 146,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                            lineNumber: 145,
+                            lineNumber: 142,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
@@ -1816,7 +1815,7 @@ function PlayerFormModal(param) {
                                     children: "COUNTRY (OPTIONAL)"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                                    lineNumber: 161,
+                                    lineNumber: 158,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1828,13 +1827,13 @@ function PlayerFormModal(param) {
                                     maxLength: 2
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                                    lineNumber: 164,
+                                    lineNumber: 161,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                            lineNumber: 160,
+                            lineNumber: 157,
                             columnNumber: 11
                         }, this),
                         error ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1842,7 +1841,7 @@ function PlayerFormModal(param) {
                             children: error
                         }, void 0, false, {
                             fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                            lineNumber: 177,
+                            lineNumber: 174,
                             columnNumber: 13
                         }, this) : null,
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1856,7 +1855,7 @@ function PlayerFormModal(param) {
                                     children: "Cancel"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                                    lineNumber: 183,
+                                    lineNumber: 180,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1866,30 +1865,30 @@ function PlayerFormModal(param) {
                                     children: busy ? "SAVING…" : mode === "create" ? "CREATE" : "SAVE"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                                    lineNumber: 191,
+                                    lineNumber: 188,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                            lineNumber: 182,
+                            lineNumber: 179,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-                    lineNumber: 116,
+                    lineNumber: 115,
                     columnNumber: 9
                 }, this)
             ]
         }, void 0, true, {
             fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-            lineNumber: 82,
+            lineNumber: 83,
             columnNumber: 7
         }, this)
     }, void 0, false, {
         fileName: "[project]/src/components/players/PlayerFormModal.tsx",
-        lineNumber: 81,
+        lineNumber: 82,
         columnNumber: 5
     }, this);
 }
@@ -2726,6 +2725,7 @@ function PlayersPage() {
             const updated = await updatePlayer({
                 id: editTarget.id,
                 body: {
+                    username: values.username,
                     nickname: values.nickname,
                     password: values.password,
                     country: (_values_country = values.country) !== null && _values_country !== void 0 ? _values_country : null
@@ -2781,14 +2781,14 @@ function PlayersPage() {
                         children: "PLAYERS"
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/players/page.tsx",
-                        lineNumber: 261,
+                        lineNumber: 262,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "mt-2 h-px max-w-[140px] bg-gradient-to-r from-[#d4af37] via-[#d4af37]/70 to-transparent"
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/players/page.tsx",
-                        lineNumber: 264,
+                        lineNumber: 265,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2800,13 +2800,13 @@ function PlayersPage() {
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/app/(ops)/players/page.tsx",
-                        lineNumber: 265,
+                        lineNumber: 266,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 260,
+                lineNumber: 261,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$players$2f$PlayersToolbar$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["PlayersToolbar"], {
@@ -2824,7 +2824,7 @@ function PlayersPage() {
                 }
             }, void 0, false, {
                 fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 272,
+                lineNumber: 273,
                 columnNumber: 7
             }, this),
             actionError ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2832,7 +2832,7 @@ function PlayersPage() {
                 children: actionError
             }, void 0, false, {
                 fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 288,
+                lineNumber: 289,
                 columnNumber: 9
             }, this) : null,
             isError && players.length === 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2843,7 +2843,7 @@ function PlayersPage() {
                         children: (0, __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$lib$2f$extractApiError$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["extractApiError"])(error, "Could not load players.")
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/players/page.tsx",
-                        lineNumber: 295,
+                        lineNumber: 296,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -2853,13 +2853,13 @@ function PlayersPage() {
                         children: "Retry"
                     }, void 0, false, {
                         fileName: "[project]/src/app/(ops)/players/page.tsx",
-                        lineNumber: 298,
+                        lineNumber: 299,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 294,
+                lineNumber: 295,
                 columnNumber: 9
             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$players$2f$PlayersTable$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["PlayersTable"], {
                 players: players,
@@ -2883,7 +2883,7 @@ function PlayersPage() {
                 onDelete: onDelete
             }, void 0, false, {
                 fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 307,
+                lineNumber: 308,
                 columnNumber: 9
             }, this),
             adjustTarget ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$players$2f$AdjustBalanceModal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["AdjustBalanceModal"], {
@@ -2894,7 +2894,7 @@ function PlayersPage() {
                 onSubmit: onAdjustSubmit
             }, void 0, false, {
                 fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 331,
+                lineNumber: 332,
                 columnNumber: 9
             }, this) : null,
             formMode ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$players$2f$PlayerFormModal$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["PlayerFormModal"], {
@@ -2908,13 +2908,13 @@ function PlayersPage() {
                 onSubmit: onFormSubmit
             }, "".concat(formMode, "-").concat((_editTarget_id = editTarget === null || editTarget === void 0 ? void 0 : editTarget.id) !== null && _editTarget_id !== void 0 ? _editTarget_id : "new"), false, {
                 fileName: "[project]/src/app/(ops)/players/page.tsx",
-                lineNumber: 341,
+                lineNumber: 342,
                 columnNumber: 9
             }, this) : null
         ]
     }, void 0, true, {
         fileName: "[project]/src/app/(ops)/players/page.tsx",
-        lineNumber: 259,
+        lineNumber: 260,
         columnNumber: 5
     }, this);
 }
